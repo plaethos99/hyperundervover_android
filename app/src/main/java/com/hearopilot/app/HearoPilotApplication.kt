@@ -1,6 +1,7 @@
 ﻿package com.hearopilot.app
 
 import android.app.Application
+import com.hearopilot.app.data.assist.MicProbe
 import com.hearopilot.app.data.cloud.ApiEndpoints
 import com.hearopilot.app.ui.BuildConfig
 import java.io.File
@@ -17,6 +18,7 @@ class HearoPilotApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         applyDebugEndpoints()
+        MicProbe.load(this)
     }
 
     /**

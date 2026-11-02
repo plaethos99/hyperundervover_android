@@ -42,6 +42,11 @@
     <string name="mic_silenced_with_permission_banner">Android is still silencing the mic, even with the permission on. Keep this app open on screen and the call on speaker. If that does not help, run the call on another device.</string>
     <string name="mic_silenced_no_permission_banner">Android is silencing the mic because a call or voice chat is running on this phone. This version of the app cannot get past that. Install the full APK, or run the call on another device.</string>
     <string name="phone_audio_silent_banner">No sound is reaching the app. Android does not let apps capture calls this way, and voice chats often work like calls. Play the call on another device and use Phone mic.</string>
+    <string name="mic_probe_button">Test mic during a call</string>
+    <string name="mic_probe_note">Start a test call on speaker, not a real one. Come back here, tap this and keep talking. It may briefly mute your voice in the call.</string>
+    <string name="mic_probe_trying">Testing: %1$s. Keep talking…</string>
+    <string name="mic_probe_found">This worked: %1$s. The app will use it from now on. Start Interview mode to try it.</string>
+    <string name="mic_probe_none">No mic source heard anything. This phone blocks the mic during a call, so this app cannot get past it with the mic.</string>
     <string name="meter_sound">Sound</string>
     <string name="meter_heard">Heard: %1$d</string>
     <string name="captions_not_seen_banner">No captions seen yet. Turn on captions in Meet and keep Meet visible in split screen.</string>
@@ -58,7 +63,7 @@
     <string name="interview_mode_auto">Auto</string>
     <string name="interview_mode_manual">Tap to answer</string>
     <string name="interview_web">Web</string>
-    <string name="interview_pause_mic">Pause mic</string>
+    <string name="interview_pause_mic">Pause</string>
     <string name="interview_type_hint">Type a question</string>
     <string name="interview_send">Send</string>
     <string name="interview_camera">Take a photo</string>

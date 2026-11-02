@@ -1,6 +1,8 @@
 package com.hearopilot.app.ui.assist
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -39,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -49,12 +52,15 @@ import com.halilibo.richtext.ui.material3.RichText
 import com.hearopilot.app.data.assist.AssistStore
 import com.hearopilot.app.data.assist.HearingSource
 import com.hearopilot.app.data.assist.MeetCaptions
+import com.hearopilot.app.data.assist.MicProbe
 import com.hearopilot.app.data.assist.MicStatus
 import com.hearopilot.app.domain.assist.AnswerSections
 import com.hearopilot.app.ui.BuildConfig
 import com.hearopilot.app.ui.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -145,6 +151,31 @@ private const val METER_FULL_SCALE = 12_000f
 
 @HiltViewModel
 class AssistSettingsViewModel @Inject constructor(val store: AssistStore) : ViewModel() {
+    private val _probeStatus = MutableStateFlow<String?>(null)
+
+    /** The mic test's progress, or its result. Null before it has run. */
+    val probeStatus = _probeStatus.asStateFlow()
+
+    private val _probing = MutableStateFlow(false)
+    val probing = _probing.asStateFlow()
+
+    fun runMicProbe(context: Context) {
+        if (_probing.value) return
+        _probing.value = true
+        viewModelScope.launch {
+            val results = MicProbe.run(context) { name ->
+                _probeStatus.value = context.getString(R.string.mic_probe_trying, name)
+            }
+            val winner = results.lastOrNull { it.heard }
+            _probeStatus.value = if (winner != null) {
+                context.getString(R.string.mic_probe_found, winner.source.name)
+            } else {
+                context.getString(R.string.mic_probe_none)
+            }
+            _probing.value = false
+        }
+    }
+
     fun setHearing(source: HearingSource) = viewModelScope.launch { store.saveHearingSource(source) }
     fun setWeb(on: Boolean) = viewModelScope.launch { store.saveWebSearch(on) }
     fun setBlockScreenshots(on: Boolean) = viewModelScope.launch { store.saveBlockScreenshots(on) }
@@ -193,6 +224,20 @@ fun HearingSourceCard(viewModel: AssistSettingsViewModel = hiltViewModel()) {
                     OutlinedButton(onClick = {
                         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     }) { Text(stringResource(R.string.hearing_turn_on)) }
+                }
+                if (source == HearingSource.MIC) {
+                    val probing by viewModel.probing.collectAsStateWithLifecycle()
+                    val probeStatus by viewModel.probeStatus.collectAsStateWithLifecycle()
+                    OutlinedButton(enabled = !probing, onClick = {
+                        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                            PackageManager.PERMISSION_GRANTED
+                        if (granted) viewModel.runMicProbe(context)
+                    }) { Text(stringResource(R.string.mic_probe_button)) }
+                    Text(
+                        probeStatus ?: stringResource(R.string.mic_probe_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
