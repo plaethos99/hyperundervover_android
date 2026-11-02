@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used only with -PnoCaptions: removes the accessibility service from the app. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <service
+            android:name="com.hearopilot.app.assist.MeetCaptionService"
+            tools:node="remove" />
+    </application>
+</manifest>

@@ -50,6 +50,7 @@ import com.hearopilot.app.data.assist.HearingSource
 import com.hearopilot.app.data.assist.MeetCaptions
 import com.hearopilot.app.data.assist.MicStatus
 import com.hearopilot.app.domain.assist.AnswerSections
+import com.hearopilot.app.ui.BuildConfig
 import com.hearopilot.app.ui.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -122,6 +123,8 @@ class AssistSettingsViewModel @Inject constructor(val store: AssistStore) : View
 /** Chooses the phone mic, or Meet's captions for a call on this phone. */
 @Composable
 fun HearingSourceCard(viewModel: AssistSettingsViewModel = hiltViewModel()) {
+    // A build without the caption service only has the phone mic, so there is nothing to choose.
+    if (!BuildConfig.MEET_CAPTIONS) return
     val context = LocalContext.current
     val source by viewModel.store.hearingSource.collectAsStateWithLifecycle(HearingSource.MIC)
     val serviceOn by MeetCaptions.serviceOn.collectAsStateWithLifecycle()

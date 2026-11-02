@@ -10,6 +10,10 @@ kotlin {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
+// -PnoCaptions leaves out the Meet caption service. Play Protect can block sideloaded apps that
+// ask for accessibility, so this build can be installed from Telegram or a browser.
+val noCaptions = project.hasProperty("noCaptions")
+
 android {
     namespace = "com.hearopilot.app.ui"
     compileSdk = 35
@@ -34,6 +38,12 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
+
+        buildConfigField("boolean", "MEET_CAPTIONS", (!noCaptions).toString())
+    }
+
+    if (noCaptions) {
+        sourceSets.getByName("debug") { manifest.srcFile("src/noCaptions/AndroidManifest.xml") }
     }
 
     buildTypes {
