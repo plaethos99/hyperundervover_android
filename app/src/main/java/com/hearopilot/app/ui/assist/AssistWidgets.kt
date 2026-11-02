@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -106,12 +107,41 @@ fun NoticeBanner(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Shows when Android is silencing the mic, so a silent session is never a mystery. */
+/** Says what is blocking the audio, so a silent session is never a mystery. */
 @Composable
-fun MicSilencedBanner(modifier: Modifier = Modifier) {
+fun MicSilencedBanner(modifier: Modifier = Modifier, viewModel: AssistSettingsViewModel = hiltViewModel()) {
     val silenced by MicStatus.silenced.collectAsStateWithLifecycle()
-    if (silenced) NoticeBanner(stringResource(R.string.mic_silenced_banner), modifier)
+    val source by viewModel.store.hearingSource.collectAsStateWithLifecycle(HearingSource.MIC)
+    val serviceOn by MeetCaptions.serviceOn.collectAsStateWithLifecycle()
+    if (!silenced || source == HearingSource.MEET_CAPTIONS) return
+    val message = when {
+        source == HearingSource.SYSTEM_AUDIO -> R.string.phone_audio_silent_banner
+        !BuildConfig.MEET_CAPTIONS -> R.string.mic_silenced_no_permission_banner
+        !serviceOn -> R.string.mic_silenced_turn_on_banner
+        else -> R.string.mic_silenced_with_permission_banner
+    }
+    NoticeBanner(stringResource(message), modifier)
 }
+
+/** A live meter, so the user can see whether any sound is reaching the app. */
+@Composable
+fun HearingMeter(heardCount: Int, modifier: Modifier = Modifier) {
+    val level by MicStatus.level.collectAsStateWithLifecycle()
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(stringResource(R.string.meter_sound), style = MaterialTheme.typography.labelSmall)
+        LinearProgressIndicator(
+            progress = { (level / METER_FULL_SCALE).coerceIn(0f, 1f) },
+            modifier = Modifier.weight(1f)
+        )
+        Text(stringResource(R.string.meter_heard, heardCount), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+private const val METER_FULL_SCALE = 12_000f
 
 @HiltViewModel
 class AssistSettingsViewModel @Inject constructor(val store: AssistStore) : ViewModel() {

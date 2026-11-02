@@ -147,6 +147,7 @@ class GroqSttDataSource(
                         recorder.read(readBuffer, 0, readBuffer.size)
                     }
                     if (read <= 0) continue
+                    MicStatus.onSamples(readBuffer, read)
                     for (i in 0 until read) {
                         window[windowFill++] = readBuffer[i] / 32768f
                         if (windowFill == VAD_WINDOW_SIZE) {

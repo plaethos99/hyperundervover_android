@@ -57,8 +57,14 @@ class InterviewController @Inject constructor(
 
     val isRunning: Boolean get() = _sessionId.value != null
 
+    private val _heardCount = MutableStateFlow(0)
+
+    /** Speech phrases detected this session, before transcription. */
+    val heardCount: StateFlow<Int> = _heardCount.asStateFlow()
+
     suspend fun start() {
         if (isRunning) return
+        _heardCount.value = 0
         val id = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
         val title = "Interview " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("d MMM, HH:mm"))
@@ -67,7 +73,10 @@ class InterviewController @Inject constructor(
         val hearing = store.hearingSource.first()
         val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val voice = if (hearing != HearingSource.MEET_CAPTIONS) {
-            VoiceCapture(context) { engine?.onUtterance(it) }
+            VoiceCapture(context) {
+                _heardCount.value++
+                engine?.onUtterance(it)
+            }
         } else {
             null
         }

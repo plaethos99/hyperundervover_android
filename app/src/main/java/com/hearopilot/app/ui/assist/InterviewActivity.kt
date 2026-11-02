@@ -155,6 +155,7 @@ fun InterviewScreen(onLeave: () -> Unit, viewModel: InterviewViewModel = hiltVie
     val source by viewModel.controller.source.collectAsStateWithLifecycle()
     val web by viewModel.store.webSearch.collectAsStateWithLifecycle(false)
     val usingBackup by viewModel.usingBackup.collectAsStateWithLifecycle()
+    val heardCount by viewModel.controller.heardCount.collectAsStateWithLifecycle()
     var micRefused by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
 
@@ -259,7 +260,10 @@ fun InterviewScreen(onLeave: () -> Unit, viewModel: InterviewViewModel = hiltVie
         ) {
             if (micRefused) NoticeBanner(stringResource(R.string.interview_mic_needed))
             if (phoneAudioRefused) NoticeBanner(stringResource(R.string.hearing_system_refused))
-            if (source == HearingSource.MIC) MicSilencedBanner()
+            if (source != HearingSource.MEET_CAPTIONS && sessionId != null) {
+                MicSilencedBanner()
+                HearingMeter(heardCount)
+            }
             if (source == HearingSource.MEET_CAPTIONS && sessionId != null) CaptionsBanner()
             state.notice?.let { NoticeBanner(it) }
             if (usingBackup) {

@@ -186,6 +186,7 @@ class VoiceCapture(
         kotlin.coroutines.coroutineContext[Job]?.isActive == true
 
     private fun deliver(frame: ShortArray) {
+        MicStatus.onSamples(frame, frame.size)
         val finished = lock.withLock { segmenter?.accept(frame).orEmpty() }
         finished.forEach(onUtterance)
     }
