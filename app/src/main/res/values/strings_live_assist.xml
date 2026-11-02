@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live Assist (meeting brief, name alerts, Answer button). English only for now;
+     other locales fall back to these strings until translated. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="tab_live_assist">Assist</string>
+    <string name="live_assist_answer">Answer</string>
+    <string name="live_assist_answer_again">Answer latest</string>
+    <string name="live_assist_answer_hint">Drafts what you can say about the latest question, using the transcript and your brief. Listening never stops.</string>
+    <string name="live_assist_no_replies">No replies yet. Press Answer when someone asks you something.</string>
+    <string name="live_assist_reply_at">At %1$s</string>
+    <string name="live_assist_reply_failed">Couldn\'t answer</string>
+    <string name="live_assist_reply_copied">Reply copied</string>
+    <string name="live_assist_using_local">Answers come from the on-device model.</string>
+    <string name="live_assist_using_cloud">Answers use %1$s, with the on-device model as fallback. The transcript and brief are sent to these providers.</string>
+    <string name="live_assist_using_cloud_no_fallback">Answers use %1$s. The transcript and brief are sent to these providers.</string>
+    <string name="live_assist_cloud_missing_keys">No cloud key is set, so answers come from the on-device model. Add one in cloud settings.</string>
+
+    <!-- Name alert -->
+    <string name="live_assist_mention_title">Someone said your name</string>
+    <string name="live_assist_mention_body">“%1$s”</string>
+
+    <!-- Brief -->
+    <string name="brief_title">Meeting brief</string>
+    <string name="brief_empty">Add your name, agenda and progress so name alerts work and answers sound like you.</string>
+    <string name="brief_add">Add brief</string>
+    <string name="brief_edit">Edit brief</string>
+    <string name="brief_name">Your name</string>
+    <string name="brief_name_hint">How people address you</string>
+    <string name="brief_nicknames">Nicknames</string>
+    <string name="brief_nicknames_hint">Comma-separated, e.g. how speech recognition mishears your name</string>
+    <string name="brief_role">Role</string>
+    <string name="brief_role_hint">e.g. Backend lead on the payments team</string>
+    <string name="brief_agenda">Agenda</string>
+    <string name="brief_agenda_hint">One item per line</string>
+    <string name="brief_work_status">What you\'re working on</string>
+    <string name="brief_work_status_hint">Progress, numbers, dates, blockers</string>
+    <string name="brief_notes">Notes</string>
+    <string name="brief_notes_hint">Anything else you may be asked about</string>
+    <string name="brief_agenda_count">%1$d agenda items</string>
+
+    <!-- Settings -->
+    <string name="live_assist_settings_title">Answer settings</string>
+    <string name="live_assist_cloud_toggle">Use cloud models</string>
+    <string name="live_assist_cloud_desc">Faster, better answers that see the whole meeting. Sends the transcript and your brief to the providers below, using your own API keys. Off by default.</string>
+    <string name="live_assist_openrouter_key">OpenRouter API key</string>
+    <string name="live_assist_deepseek_key">DeepSeek API key</string>
+    <string name="live_assist_chain_title">Model order</string>
+    <string name="live_assist_chain_desc">Tried top to bottom. A model that fails or doesn\'t respond within 8 seconds hands over to the next.</string>
+    <string name="live_assist_move_up">Move up</string>
+    <string name="live_assist_local_fallback">On-device fallback</string>
+    <string name="live_assist_local_fallback_desc">Answer with the on-device model when no cloud model is available. It sees only the last few minutes.</string>
+    <string name="live_assist_alert_sound">Name alert sound</string>
+    <string name="live_assist_alert_sound_desc">Play a notification sound and vibrate when someone says your name.</string>
+
+    <!-- Cloud setup (Groq transcription, OpenRouter AI) -->
+    <string name="cloud_setup_title">Connect your cloud models</string>
+    <string name="cloud_setup_subtitle">HyperUndercover transcribes with Groq Whisper and answers with DeepSeek Flash, using your own keys. No large downloads needed.</string>
+    <string name="cloud_groq_key">Groq API key</string>
+    <string name="cloud_groq_key_hint">For transcription. Get one at console.groq.com/keys</string>
+    <string name="cloud_deepseek_key_hint">For answers, chat, screenshots and web search. Get one at platform.deepseek.com</string>
+    <string name="cloud_openrouter_key_hint">Optional backup if DeepSeek fails. Get one at openrouter.ai/keys.</string>
+    <string name="cloud_setup_privacy">Your audio goes to Groq and your text goes to DeepSeek, using your own keys. Keys stay encrypted on this phone.</string>
+    <string name="cloud_setup_continue">Continue</string>
+    <string name="cloud_setup_use_on_device">Use on-device models instead</string>
+    <string name="settings_cloud_title">Cloud models &amp; API keys</string>
+    <string name="settings_cloud_desc">Groq transcription, DeepSeek answers and your API keys</string>
+    <string name="cloud_transcription_title">Transcription</string>
+    <string name="cloud_transcription_groq">Groq Whisper (cloud)</string>
+    <string name="cloud_transcription_on_device">On-device (needs the speech model download)</string>
+    <string name="live_assist_cloud_toggle_ai">Use cloud AI</string>
+    <string name="live_assist_cloud_desc_ai">AI insights, summaries and answers use the models below with your own keys. Turn off to use only the on-device model.</string>
+    <string name="cloud_stt_model_title">On-device speech model</string>
+    <string name="cloud_stt_model_ready">Downloaded. Used when on-device transcription is selected or no Groq key is set.</string>
+    <string name="cloud_stt_model_optional">Optional (~670 MB). Lets you transcribe offline.</string>
+    <string name="cloud_stt_model_needed">Needed for on-device transcription (~670 MB).</string>
+    <string name="cloud_stt_model_downloading">Downloading… %1$d%%</string>
+    <string name="cloud_stt_model_download">Download</string>
+</resources>

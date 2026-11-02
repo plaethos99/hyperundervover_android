@@ -1,0 +1,7 @@
+# The desktop prompts must stay byte for byte the same on every checkout
+app/src/main/assets/desktop/** -text
+gradlew text eol=lf
+*.bat text eol=crlf
+*.so binary
+*.onnx binary
+*.jar binary

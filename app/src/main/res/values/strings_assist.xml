@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home -->
+    <string name="home_interview_title">Interview mode</string>
+    <string name="home_interview_desc">Hears each question and shows the full answer with your resume.</string>
+    <string name="home_meet_title">Meet mode</string>
+    <string name="home_meet_desc">Keeps a live transcript. Tap Answer to get a short reply you can say.</string>
+    <string name="home_snap_title">Snap</string>
+    <string name="home_snap_desc">Photo or screenshot of a problem, solved.</string>
+    <string name="home_chat_title">Chat</string>
+    <string name="home_chat_desc">Ask anything. Add images.</string>
+    <string name="home_section_setup">Your details</string>
+    <string name="home_section_history">History</string>
+    <string name="home_resume">Resume</string>
+    <string name="home_resume_empty">Not added. Answers will not use your background.</string>
+    <string name="home_resume_loaded">Added. Used in every interview answer.</string>
+    <string name="home_custom_prompt">Custom prompt</string>
+    <string name="home_custom_prompt_empty">Using the built-in prompt.</string>
+    <string name="home_custom_prompt_loaded">Using your prompt.</string>
+    <string name="home_job_description">Job description</string>
+    <string name="home_job_description_empty">Not added.</string>
+    <string name="home_job_description_loaded">Added. Answers are tailored to it.</string>
+    <string name="home_interview_history">Interview sessions</string>
+    <string name="home_meet_history">Meetings and recordings</string>
+    <string name="home_keys_missing">Add your Groq and DeepSeek keys in Settings to start.</string>
+    <string name="home_open_settings">Open Settings</string>
+
+    <!-- How the app hears the call -->
+    <string name="hearing_title">How the app hears the call</string>
+    <string name="hearing_mic">Phone mic</string>
+    <string name="hearing_mic_desc">The call is on your laptop or another device. Keep it on speaker near this phone.</string>
+    <string name="hearing_captions">Meet captions</string>
+    <string name="hearing_captions_desc">The call is on this phone. Android silences other apps\' mics during a call, so this reads Meet\'s captions. Turn captions on in Meet and use split screen so they stay visible.</string>
+    <string name="hearing_captions_off">Permission is off. On Android 13 or newer, first open App info, tap the three dots, then Allow restricted settings.</string>
+    <string name="hearing_captions_on">Permission is on.</string>
+    <string name="hearing_turn_on">Turn on in Android settings</string>
+    <string name="mic_silenced_banner">Android has silenced the mic because a call is running on this phone. Choose Meet captions on the Home screen.</string>
+    <string name="captions_not_seen_banner">No captions seen yet. Turn on captions in Meet and keep Meet visible in split screen.</string>
+    <string name="meet_caption_service_label">HyperUndercover Meet captions</string>
+    <string name="meet_caption_service_description">Reads the live captions in the Google Meet app so HyperUndercover can answer during a call on this phone. It reads only the Meet app, and only sends caption text when you are in a session.</string>
+
+    <!-- Interview screen -->
+    <string name="interview_listening">Listening</string>
+    <string name="interview_you_speaking">You\'re speaking</string>
+    <string name="interview_mic_paused">Mic paused</string>
+    <string name="interview_end">End</string>
+    <string name="interview_answer_button">ANSWER</string>
+    <string name="interview_done_button">DONE</string>
+    <string name="interview_mode_auto">Auto</string>
+    <string name="interview_mode_manual">Tap to answer</string>
+    <string name="interview_web">Web</string>
+    <string name="interview_pause_mic">Pause mic</string>
+    <string name="interview_type_hint">Type a question</string>
+    <string name="interview_send">Send</string>
+    <string name="interview_camera">Take a photo</string>
+    <string name="interview_gallery">Choose an image</string>
+    <string name="interview_empty_auto">Listening. Answers appear when the question ends.</string>
+    <string name="interview_empty_manual">Listening. Tap ANSWER when the question ends.</string>
+    <string name="interview_thinking">Thinking…</string>
+    <string name="interview_my_answer">What you said</string>
+    <string name="interview_copy">Copy</string>
+    <string name="interview_copied">Copied</string>
+    <string name="interview_answered_by">Answered by %1$s</string>
+    <string name="interview_backup_stt">Using backup transcription</string>
+    <string name="interview_mic_needed">The mic permission is needed to hear the question.</string>
+    <string name="notification_channel_interview_name">Interview session</string>
+    <string name="notification_channel_interview_description">Controls and answers for a running interview</string>
+    <string name="notification_solve_screen">Solve screen</string>
+
+    <!-- Interview history -->
+    <string name="history_title">Interview sessions</string>
+    <string name="history_search_hint">Search sessions</string>
+    <string name="history_empty">No interview sessions yet.</string>
+    <string name="session_analyze">Analyze</string>
+    <string name="session_analyze_again">Analyze again</string>
+    <string name="session_analyzing">Analyzing the session…</string>
+    <string name="session_export">Share as text</string>
+    <string name="session_delete">Delete</string>
+    <string name="session_delete_confirm">Delete this session?</string>
+    <string name="session_no_questions">No questions in this session, so there is nothing to analyze.</string>
+    <string name="session_analysis_title">Analysis</string>
+    <string name="session_cancel">Cancel</string>
+    <string name="session_label_question">Question</string>
+    <string name="session_label_answer">Answer shown</string>
+    <string name="session_label_mine">What you said</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Chat</string>
+    <string name="chat_new">New chat</string>
+    <string name="chat_empty">No chats yet.</string>
+    <string name="chat_hint">Message</string>
+    <string name="chat_stop">Stop</string>
+    <string name="chat_attach_camera">Camera</string>
+    <string name="chat_attach_gallery">Gallery</string>
+    <string name="chat_image_attached">Image attached</string>
+    <string name="chat_remove_image">Remove image</string>
+    <string name="chat_image_title">Image</string>
+    <string name="chat_new_title">New chat</string>
+
+    <!-- Snap -->
+    <string name="snap_title">Solve an image</string>
+    <string name="snap_instruction_hint">Optional: what to do, like \"in Java\"</string>
+    <string name="snap_camera">Take a photo</string>
+    <string name="snap_gallery">Choose an image</string>
+    <string name="snap_screen">Capture this phone\'s screen</string>
+    <string name="snap_screen_note">After you allow it, you have 4 seconds to switch to the screen to capture.</string>
+    <string name="snap_failed">Could not read that image.</string>
+    <string name="capture_notification_title">Capturing the screen</string>
+    <string name="capture_channel_name">Screen capture</string>
+
+    <!-- Document editors -->
+    <string name="doc_save">Save</string>
+    <string name="doc_saved">Saved</string>
+    <string name="doc_clear">Clear</string>
+    <string name="doc_import">Import file</string>
+    <string name="doc_import_failed">Could not read that file. Paste the text instead.</string>
+    <string name="doc_chars">%1$d characters</string>
+    <string name="doc_resume_hint">Paste your resume. Markdown or plain text is fine.</string>
+    <string name="doc_resume_note">Answers are given as the person in this resume. Clear it to go back to the plain prompt.</string>
+    <string name="doc_prompt_hint">Leave empty to use the built-in prompt.</string>
+    <string name="doc_prompt_note">Your text replaces the built-in prompt for interview answers.</string>
+    <string name="doc_jd_hint">Paste the job description.</string>
+    <string name="doc_jd_note">Answers are tailored to the tools and requirements in it.</string>
+    <string name="doc_skill_title">Extra skill prompt</string>
+    <string name="doc_skill_none">None</string>
+    <string name="doc_skill_note">Added on top of the prompt. Choose None to keep answers the same as desktop.</string>
+
+    <!-- Settings -->
+    <string name="assist_settings_title">Assistant</string>
+    <string name="assist_settings_block_screenshots">Block screenshots of this app</string>
+    <string name="assist_settings_block_screenshots_desc">Stops screenshots and screen recording of the app\'s screens.</string>
+    <string name="assist_settings_web">Web search in answers</string>
+    <string name="assist_settings_web_desc">Adds a From the web section when a question needs fresh facts. DeepSeek bills each search.</string>
+</resources>

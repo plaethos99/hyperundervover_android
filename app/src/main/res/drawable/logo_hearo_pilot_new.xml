@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="80dp"
+    android:height="80dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+  <!-- Squircle background — legacy linear gradient (135deg) -->
+  <path android:pathData="M112,0 h288 a112,112 0 0 1 112,112 v288 a112,112 0 0 1 -112,112 h-288 a112,112 0 0 1 -112,-112 v-288 a112,112 0 0 1 112,-112 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:type="linear"
+          android:startX="512"
+          android:startY="512"
+          android:endX="0"
+          android:endY="0"
+          android:startColor="#5E17EB"
+          android:endColor="#1E3A8A"/>
+    </aapt:attr>
+  </path>
+
+  <group
+      android:pivotX="256"
+      android:pivotY="256"
+      android:scaleX="1.4"
+      android:scaleY="1.4">
+
+  <!-- L1 tail -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.5"
+      android:pathData="M158,240 C158,235.58 161.58,232 166,232 C170.42,232 174,235.58 174,240 L174,272 C174,276.42 170.42,280 166,280 C161.58,280 158,276.42 158,272 Z"/>
+  <!-- L2 outer -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.7"
+      android:pathData="M187,225 C187,220.03 191.03,216 196,216 C200.97,216 205,220.03 205,225 L205,287 C205,291.97 200.97,296 196,296 C191.03,296 187,291.97 187,287 Z"/>
+  <!-- L3 mid -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.88"
+      android:pathData="M216,202 C216,196.48 220.48,192 226,192 C231.52,192 236,196.48 236,202 L236,310 C236,315.52 231.52,320 226,320 C220.48,320 216,315.52 216,310 Z"/>
+
+  <!-- R3 mid -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.88"
+      android:pathData="M276,202 C276,196.48 280.48,192 286,192 C291.52,192 296,196.48 296,202 L296,310 C296,315.52 291.52,320 286,320 C280.48,320 276,315.52 276,310 Z"/>
+  <!-- R2 outer -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.7"
+      android:pathData="M307,225 C307,220.03 311.03,216 316,216 C320.97,216 325,220.03 325,225 L325,287 C325,291.97 320.97,296 316,296 C311.03,296 307,291.97 307,287 Z"/>
+  <!-- R1 tail -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillAlpha="0.5"
+      android:pathData="M338,240 C338,235.58 341.58,232 346,232 C350.42,232 354,235.58 354,240 L354,272 C354,276.42 350.42,280 346,280 C341.58,280 338,276.42 338,272 Z"/>
+
+  <!-- Central AI sparkle — drawn LAST (foreground) -->
+  <path
+      android:fillColor="#FFFFFF"
+      android:pathData="M256,156 C256,206 306,256 356,256 C306,256 256,306 256,356 C256,306 206,256 156,256 C206,256 256,206 256,156 Z"/>
+
+  </group>
+</vector>

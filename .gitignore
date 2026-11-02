@@ -1,0 +1,29 @@
+*.iml
+.gradle
+.kotlin
+.idea/
+.DS_Store
+**/build/
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+*.apk
+*.ap_
+*.dex
+*.aab
+
+# Signing keys and certificates
+*.jks
+*.p12
+*.keystore
+secrets.properties
+
+# API keys are typed into the app's Settings. They never live in this project.
+.env
+.env.*
+google-services.json
+
+# JVM crash logs can list environment variables
+hs_err_pid*.log
+replay_pid*.log

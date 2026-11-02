@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- End-of-meeting summary and its export. English only for now;
+     other locales fall back to these strings until translated. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="tab_summary">Summary</string>
+    <string name="summary_empty_title">No meeting summary yet</string>
+    <string name="summary_empty_body">Get a summary built around your brief\'s agenda: what was covered, decisions, action items, and a \"For you\" section with your commitments and the questions you were asked.</string>
+    <string name="summary_no_transcript">This session has no transcript to summarize.</string>
+    <string name="summary_generate">Generate summary</string>
+    <string name="summary_regenerate">Regenerate</string>
+    <string name="summary_cancel">Cancel</string>
+    <string name="summary_retry">Try again</string>
+    <string name="summary_dismiss">Dismiss</string>
+    <string name="summary_failed">Couldn\'t write the summary</string>
+    <string name="summary_queued">Waiting for another summary to finish…</string>
+    <string name="summary_starting">Starting…</string>
+    <string name="summary_progress_cloud">Writing the summary with %1$s…</string>
+    <string name="summary_progress_local_part">On-device model: reading part %1$d of %2$d…</string>
+    <string name="summary_progress_local_overview">On-device model: writing the overview…</string>
+    <string name="summary_progress_note">You can leave this screen; the summary keeps being written.</string>
+    <string name="summary_written_by">Written by %1$s · %2$s</string>
+    <string name="summary_export_markdown">Markdown</string>
+    <string name="summary_export_html">HTML</string>
+    <string name="summary_export_pdf">PDF</string>
+    <string name="summary_export_title">Share meeting summary</string>
+    <string name="summary_export_failed">Couldn\'t export the summary</string>
+    <string name="summary_print_job">%1$s – Meeting summary</string>
+</resources>

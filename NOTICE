@@ -1,0 +1,12 @@
+HyperUndercover for Android
+
+This project is based on HearoPilot, Copyright 2026 de.ai (Decentralized AI),
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Changes from HearoPilot include: Interview mode, chat, image solving, web search,
+session analysis, resume, job description and custom prompt screens, Meet caption
+reading, encrypted API keys, removal of Firebase and of API keys built into the APK,
+and DeepSeek as the first answer model.
+
+It uses Sherpa-ONNX (k2-fsa), ONNX Runtime, llama.cpp and the Silero VAD model.
+On-device models are downloaded separately under their own licenses.
