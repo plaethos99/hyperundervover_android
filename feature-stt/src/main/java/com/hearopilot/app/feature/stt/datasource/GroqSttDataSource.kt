@@ -3,9 +3,9 @@ package com.hearopilot.app.feature.stt.datasource
 import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.MediaRecorder
 import android.os.Process
 import android.util.Log
+import com.hearopilot.app.data.assist.AudioCapture
 import com.hearopilot.app.data.assist.MicStatus
 import com.hearopilot.app.data.cloud.GroqTranscriptionClient
 import com.hearopilot.app.data.datasource.RecognitionResult
@@ -115,13 +115,7 @@ class GroqSttDataSource(
             val channelConfig = AudioFormat.CHANNEL_IN_MONO
             val audioFormat = AudioFormat.ENCODING_PCM_16BIT
             val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE_HZ, channelConfig, audioFormat)
-            val recorder = AudioRecord(
-                MediaRecorder.AudioSource.MIC,
-                SAMPLE_RATE_HZ,
-                channelConfig,
-                audioFormat,
-                minBuffer * BUFFER_SIZE_MULTIPLIER
-            )
+            val recorder = AudioCapture.create(SAMPLE_RATE_HZ, minBuffer * BUFFER_SIZE_MULTIPLIER)
             val stopWatching = MicStatus.watch(recorder)
             val testStream = testInput()?.inputStream()?.buffered()?.also { it.skip(WAV_HEADER_BYTES) }
             val testBytes = ByteArray(READ_CHUNK_SAMPLES * 2)

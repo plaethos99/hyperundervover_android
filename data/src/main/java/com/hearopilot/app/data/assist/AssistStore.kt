@@ -21,9 +21,10 @@ private val Context.assistDataStore: DataStore<Preferences> by preferencesDataSt
 /**
  * How the app hears the call.
  * MIC: the phone's mic, for a call on another device or on speaker in the room.
+ * SYSTEM_AUDIO: sound playing on this phone. Android does not allow call audio to be captured this way.
  * MEET_CAPTIONS: Meet's own captions, for a call on this phone, where Android silences the mic.
  */
-enum class HearingSource { MIC, MEET_CAPTIONS }
+enum class HearingSource { MIC, SYSTEM_AUDIO, MEET_CAPTIONS }
 
 /**
  * The desktop's custom prompt, Resume and JD panels, plus a few switches. allowBackup=false in

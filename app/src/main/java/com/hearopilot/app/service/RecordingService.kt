@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import com.hearopilot.app.data.assist.SystemAudio
 import com.hearopilot.app.data.service.WakeLockManager
 import com.hearopilot.app.domain.model.RecordingSessionState
 import dagger.hilt.android.AndroidEntryPoint
@@ -95,14 +96,16 @@ class RecordingService : Service() {
         )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val phoneAudio = if (SystemAudio.hasConsent) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
             startForeground(
                 RecordingNotificationManager.NOTIFICATION_ID,
                 notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or phoneAudio
             )
         } else {
             startForeground(RecordingNotificationManager.NOTIFICATION_ID, notification)
         }
+        SystemAudio.activate(this)
 
         // Acquire wake lock to keep CPU active
         wakeLockManager.acquireWakeLock()
@@ -176,6 +179,7 @@ class RecordingService : Service() {
 
         // Release wake lock
         wakeLockManager.releaseWakeLock()
+        SystemAudio.release()
 
         // Update session state
         sessionManager.updateState(RecordingSessionState.Stopping)
@@ -194,6 +198,7 @@ class RecordingService : Service() {
         // Ensure cleanup
         collectionJob?.cancel()
         wakeLockManager.releaseWakeLock()
+        SystemAudio.release()
         sessionManager.clearSession()
         serviceScope.cancel()
     }

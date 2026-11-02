@@ -15,6 +15,7 @@ import android.os.IBinder
 import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
+import com.hearopilot.app.data.assist.SystemAudio
 import com.hearopilot.app.data.service.WakeLockManager
 import com.hearopilot.app.domain.assist.AnswerSections
 import com.hearopilot.app.domain.assist.InteractionMode
@@ -63,10 +64,12 @@ class InterviewService : Service() {
         createChannel()
         val notification = build(controller.state.value)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            val phoneAudio = if (SystemAudio.hasConsent) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0
+            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE or phoneAudio)
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        SystemAudio.activate(this)
         wakeLockManager.acquireWakeLock()
         startMediaSession()
         if (observing) return
@@ -182,6 +185,7 @@ class InterviewService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         wakeLockManager.releaseWakeLock()
+        SystemAudio.release()
         mediaSession?.release()
         mediaSession = null
         serviceScope.cancel()

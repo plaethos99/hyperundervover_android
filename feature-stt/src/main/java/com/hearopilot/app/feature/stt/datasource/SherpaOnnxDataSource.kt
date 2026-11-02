@@ -6,6 +6,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
+import com.hearopilot.app.data.assist.AudioCapture
 import android.media.MediaRecorder
 import android.os.PerformanceHintManager
 import android.os.Process
@@ -269,7 +270,6 @@ class SherpaOnnxDataSource(
             metrics.recordingThreadId = Thread.currentThread().id
             metrics.recordingThreadName = Thread.currentThread().name
 
-            val audioSource = MediaRecorder.AudioSource.MIC
             val channelConfig = AudioFormat.CHANNEL_IN_MONO
             val audioFormat = AudioFormat.ENCODING_PCM_16BIT
             val numBytes = AudioRecord.getMinBufferSize(SAMPLE_RATE_HZ, channelConfig, audioFormat)
@@ -278,13 +278,7 @@ class SherpaOnnxDataSource(
             Log.i(TAG, "Audio config: minBufferSize=${numBytes}bytes, actualBuffer=${actualBufferSize}bytes (${BUFFER_SIZE_MULTIPLIER}x)")
             Log.i(TAG, "Recording thread: ${metrics.recordingThreadName} (${metrics.recordingThreadId})")
 
-            audioRecord = AudioRecord(
-                audioSource,
-                SAMPLE_RATE_HZ,
-                AudioFormat.CHANNEL_IN_MONO,
-                AudioFormat.ENCODING_PCM_16BIT,
-                actualBufferSize
-            )
+            audioRecord = AudioCapture.create(SAMPLE_RATE_HZ, actualBufferSize)
 
             audioRecord?.startRecording()
 

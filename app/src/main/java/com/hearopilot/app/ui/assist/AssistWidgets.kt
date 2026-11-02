@@ -123,8 +123,6 @@ class AssistSettingsViewModel @Inject constructor(val store: AssistStore) : View
 /** Chooses the phone mic, or Meet's captions for a call on this phone. */
 @Composable
 fun HearingSourceCard(viewModel: AssistSettingsViewModel = hiltViewModel()) {
-    // A build without the caption service only has the phone mic, so there is nothing to choose.
-    if (!BuildConfig.MEET_CAPTIONS) return
     val context = LocalContext.current
     val source by viewModel.store.hearingSource.collectAsStateWithLifecycle(HearingSource.MIC)
     val serviceOn by MeetCaptions.serviceOn.collectAsStateWithLifecycle()
@@ -134,17 +132,28 @@ fun HearingSourceCard(viewModel: AssistSettingsViewModel = hiltViewModel()) {
             Text(stringResource(R.string.hearing_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             HearingRow(
                 title = stringResource(R.string.hearing_mic),
-                description = stringResource(R.string.hearing_mic_desc),
+                description = stringResource(
+                    if (BuildConfig.MEET_CAPTIONS) R.string.hearing_mic_desc else R.string.hearing_mic_desc_no_permission
+                ),
                 selected = source == HearingSource.MIC,
                 onClick = { viewModel.setHearing(HearingSource.MIC) }
             )
             HearingRow(
-                title = stringResource(R.string.hearing_captions),
-                description = stringResource(R.string.hearing_captions_desc),
-                selected = source == HearingSource.MEET_CAPTIONS,
-                onClick = { viewModel.setHearing(HearingSource.MEET_CAPTIONS) }
+                title = stringResource(R.string.hearing_system),
+                description = stringResource(R.string.hearing_system_desc),
+                selected = source == HearingSource.SYSTEM_AUDIO,
+                onClick = { viewModel.setHearing(HearingSource.SYSTEM_AUDIO) }
             )
-            if (source == HearingSource.MEET_CAPTIONS) {
+            // A build without the accessibility service cannot do the rest
+            if (BuildConfig.MEET_CAPTIONS) {
+                HearingRow(
+                    title = stringResource(R.string.hearing_captions),
+                    description = stringResource(R.string.hearing_captions_desc),
+                    selected = source == HearingSource.MEET_CAPTIONS,
+                    onClick = { viewModel.setHearing(HearingSource.MEET_CAPTIONS) }
+                )
+            }
+            if (BuildConfig.MEET_CAPTIONS && source != HearingSource.SYSTEM_AUDIO) {
                 Text(
                     stringResource(if (serviceOn) R.string.hearing_captions_on else R.string.hearing_captions_off),
                     style = MaterialTheme.typography.bodySmall,

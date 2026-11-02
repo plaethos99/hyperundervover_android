@@ -1,13 +1,11 @@
 package com.hearopilot.app.assist
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioRecord
-import android.media.MediaRecorder
 import android.os.Process
 import android.util.Log
-import com.hearopilot.app.data.assist.MeetCaptions
+import com.hearopilot.app.data.assist.AudioCapture
 import com.hearopilot.app.data.assist.MicStatus
 import com.hearopilot.app.domain.assist.EnergySegmenter
 import com.hearopilot.app.ui.BuildConfig
@@ -142,19 +140,12 @@ class VoiceCapture(
         EnergyAdapter()
     }
 
-    @SuppressLint("MissingPermission") // InterviewActivity requests RECORD_AUDIO before starting
     private suspend fun readMic() = withContext(Dispatchers.IO) {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
         val minBuffer = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
-        // MIC gives raw PCM. VOICE_RECOGNITION adds noise reduction that hurts on some phones,
-        // but it is the source Android may still allow an accessibility service during a call.
-        val source = if (MeetCaptions.serviceOn.value) MediaRecorder.AudioSource.VOICE_RECOGNITION
-        else MediaRecorder.AudioSource.MIC
-        val recorder = AudioRecord(
-            source, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, minBuffer * 4
-        )
+        val recorder = AudioCapture.create(SAMPLE_RATE, minBuffer * 4)
         val stopWatching = MicStatus.watch(recorder)
         val frame = ShortArray(FRAME_SAMPLES)
         try {

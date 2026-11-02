@@ -1,8 +1,10 @@
 package com.hearopilot.app.ui.assist
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -52,6 +54,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +78,7 @@ import com.hearopilot.app.assist.SpeechToText
 import com.hearopilot.app.data.assist.AssistStore
 import com.hearopilot.app.data.assist.HearingSource
 import com.hearopilot.app.data.assist.MeetCaptions
+import com.hearopilot.app.data.assist.SystemAudio
 import com.hearopilot.app.domain.assist.InteractionMode
 import com.hearopilot.app.domain.assist.InterviewTurn
 import com.hearopilot.app.domain.assist.VoiceMode
@@ -86,6 +90,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -153,8 +158,29 @@ fun InterviewScreen(onLeave: () -> Unit, viewModel: InterviewViewModel = hiltVie
     var micRefused by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
 
+    val scope = rememberCoroutineScope()
+    var phoneAudioRefused by remember { mutableStateOf(false) }
+    val phoneAudioConsent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        if (result.resultCode == Activity.RESULT_OK && data != null) {
+            SystemAudio.setConsent(result.resultCode, data)
+            InterviewService.start(context)
+        } else {
+            phoneAudioRefused = true
+        }
+    }
+    fun beginSession() {
+        scope.launch {
+            if (viewModel.store.hearingSource.first() == HearingSource.SYSTEM_AUDIO) {
+                val manager = context.getSystemService(MediaProjectionManager::class.java)
+                phoneAudioConsent.launch(manager.createScreenCaptureIntent())
+            } else {
+                InterviewService.start(context)
+            }
+        }
+    }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result[Manifest.permission.RECORD_AUDIO] == true) InterviewService.start(context) else micRefused = true
+        if (result[Manifest.permission.RECORD_AUDIO] == true) beginSession() else micRefused = true
     }
     LaunchedEffect(Unit) {
         if (viewModel.controller.isRunning) return@LaunchedEffect
@@ -163,7 +189,7 @@ fun InterviewScreen(onLeave: () -> Unit, viewModel: InterviewViewModel = hiltVie
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
         }
         if (needed.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) {
-            InterviewService.start(context)
+            beginSession()
         } else {
             permissions.launch(needed.toTypedArray())
         }
@@ -232,6 +258,7 @@ fun InterviewScreen(onLeave: () -> Unit, viewModel: InterviewViewModel = hiltVie
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             if (micRefused) NoticeBanner(stringResource(R.string.interview_mic_needed))
+            if (phoneAudioRefused) NoticeBanner(stringResource(R.string.hearing_system_refused))
             if (source == HearingSource.MIC) MicSilencedBanner()
             if (source == HearingSource.MEET_CAPTIONS && sessionId != null) CaptionsBanner()
             state.notice?.let { NoticeBanner(it) }

@@ -1,6 +1,9 @@
 ﻿package com.hearopilot.app.ui.screens
 
 import android.Manifest
+import android.media.projection.MediaProjectionManager
+import com.hearopilot.app.data.assist.HearingSource
+import com.hearopilot.app.data.assist.SystemAudio
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
 import android.os.Build
@@ -72,7 +75,8 @@ private fun formatRecordingTime(millis: Long): String {
 fun MainScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToLlmDownload: () -> Unit = {},
-    viewModel: MainViewModel = hiltViewModel()
+    viewModel: MainViewModel = hiltViewModel(),
+    assistSettings: com.hearopilot.app.ui.assist.AssistSettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val llmDownloadState by viewModel.llmDownloadState.collectAsStateWithLifecycle()
@@ -135,6 +139,17 @@ fun MainScreen(
             showStopConfirmDialog = true
         }
         // When finalizing: silently consume the back press — user must wait.
+    }
+
+    val hearing by assistSettings.store.hearingSource.collectAsStateWithLifecycle(HearingSource.MIC)
+    val phoneAudioConsent = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
+            SystemAudio.setConsent(result.resultCode, data)
+            viewModel.startStreaming()
+        }
     }
 
     // Request RECORD_AUDIO (critical) + POST_NOTIFICATIONS (Android 13+, best-effort).
@@ -371,8 +386,14 @@ fun MainScreen(
                             onClick = {
                                 if (!uiState.isFinalizingSession) {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    if (uiState.isRecording) viewModel.stopStreaming()
-                                    else viewModel.startStreaming()
+                                    when {
+                                        uiState.isRecording -> viewModel.stopStreaming()
+                                        hearing == HearingSource.SYSTEM_AUDIO -> phoneAudioConsent.launch(
+                                            context.getSystemService(MediaProjectionManager::class.java)
+                                                .createScreenCaptureIntent()
+                                        )
+                                        else -> viewModel.startStreaming()
+                                    }
                                 }
                             },
                             enabled = (canRecord || uiState.isRecording) && !uiState.isFinalizingSession,

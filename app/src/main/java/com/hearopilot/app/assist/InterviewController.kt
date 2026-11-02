@@ -66,7 +66,7 @@ class InterviewController @Inject constructor(
 
         val hearing = store.hearingSource.first()
         val sessionScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val voice = if (hearing == HearingSource.MIC) {
+        val voice = if (hearing != HearingSource.MEET_CAPTIONS) {
             VoiceCapture(context) { engine?.onUtterance(it) }
         } else {
             null
