@@ -14,13 +14,18 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/Core
+
   build:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Test
-        run: swift test --package-path ios/Core
       - name: Build
         working-directory: ios
         run: |
@@ -43,9 +48,17 @@ jobs:
         with:
           name: HyperUndercover-unsigned-ipa
           path: ios/build/HyperUndercover-unsigned.ipa
+
+  release:
+    if: inputs.release_tag != ''
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HyperUndercover-unsigned-ipa
       - name: Attach to the release
-        if: inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$TAG" ios/build/HyperUndercover-unsigned.ipa --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" HyperUndercover-unsigned.ipa --clobber --repo "$GITHUB_REPOSITORY"

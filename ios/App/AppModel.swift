@@ -146,15 +146,21 @@ final class AppModel: ObservableObject {
         context: { [unowned self] in await self.context }
     )
 
+    private func groqBackend() -> SttBackend? {
+        let key = settings.groqKey
+        if key.isEmpty { return nil }
+        return { wav in try await CloudServices.groqTranscribe(wav, key: key) }
+    }
+
+    private func openRouterBackend() -> SttBackend? {
+        let key = settings.openRouterKey
+        if key.isEmpty { return nil }
+        return { wav in try await CloudServices.openRouterTranscribe(wav, key: key) }
+    }
+
     private lazy var transcriber = FailoverTranscriber(
-        primary: { [unowned self] in
-            let key = await self.settings.groqKey
-            return key.isEmpty ? nil : { try await CloudServices.groqTranscribe($0, key: key) }
-        },
-        backup: { [unowned self] in
-            let key = await self.settings.openRouterKey
-            return key.isEmpty ? nil : { try await CloudServices.openRouterTranscribe($0, key: key) }
-        }
+        primary: { [unowned self] () async -> SttBackend? in await self.groqBackend() },
+        backup: { [unowned self] () async -> SttBackend? in await self.openRouterBackend() }
     )
 
     var transcribe: InterviewEngine.Transcribe {
