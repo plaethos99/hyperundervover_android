@@ -1,6 +1,6 @@
 # Handoff: HyperUndercover for Android
 
-**Last updated 17 Nov 2026.** This file explains what has been built, how it works, what is tested and
+**Last updated 24 Dec 2026.** This file explains what has been built, how it works, what is tested and
 what to do next. For the full feature comparison and design decisions, see `ANDROID_PLAN.md`.
 
 ## In short
@@ -19,11 +19,13 @@ HearoPilot's code (Apache 2.0, credited in `NOTICE`).
 
 | What | Where |
 |---|---|
-| Code (private GitHub repo) | `github.com/plaethos99/hyperundervover_android`, branch `main` |
+| Code (GitHub repo, **public** since at least 24 Dec 2026) | `github.com/plaethos99/hyperundervover_android`, branch `main` |
 | Same code in the desktop repo | `android-app/` on branch `claude/android-combined-764083` (not pushed). Commits since the desktop repo's `ab6c9f1` |
 | Working copy with APKs | `C:\Users\Admin\Downloads\HyperUndercover-Android` |
-| Full APK | `HyperUndercover-debug.apk` in that folder (139,637,467 bytes, built 2 Nov 20:32) |
-| APK without the accessibility service | `HyperUndercover-test-no-captions.apk` (built 2 Nov 19:53, **one build older**: no mic test button) |
+| Downloads | GitHub release `v0.1.0`: both APKs and the unsigned IPA |
+| iPhone app | `ios/` (see "iPhone app") |
+| Full APK | `HyperUndercover-debug.apk` in that folder (built 24 Dec) |
+| APK without the accessibility service | `HyperUndercover-test-no-captions.apk` (built 24 Dec, same code) |
 | Desktop app it copies from | `C:\Users\Admin\Downloads\hyperundercover` |
 | HearoPilot (read-only reference) | `C:\Users\Admin\Downloads\HearoPilot-App` |
 
@@ -106,6 +108,36 @@ call on speaker. It tries 6 mic sources and saves the first one that hears anyth
   remaining options are **Meet captions** for Meet calls, or running the call on a second device on
   speaker next to this phone.
 
+## iPhone app
+
+`ios/` is a separate app in Swift (iOS 16 or newer). It uses the same desktop prompt files as Android.
+
+| Part | Where |
+|---|---|
+| Logic, ported from the Android `domain` module, with 21 tests | `ios/Core` |
+| Screens, mic, Keychain and saved sessions | `ios/App` |
+| Project file for XcodeGen | `ios/project.yml` |
+| Build job on a GitHub Mac | `.github/workflows/ios.yml` |
+
+**Has:** Interview mode (Auto and Tap to answer), Meet mode, chat, photos and camera, resume, job
+description, custom prompt, skills, web search, saved sessions, Analyze and export.
+
+**Does not have:** call or phone audio, Meet captions and screen capture (iOS does not allow them, or
+needs much more work), on-device models, translation, insights, name alerts and lock-screen buttons.
+Voice detection is the desktop's loudness check, not Silero.
+
+**Testing:** the logic tests pass and the app compiles. It has **never been run** on an iPhone or a
+simulator, and never with real keys.
+
+**Build:** every push that changes `ios/` builds an IPA. To attach one to an existing release:
+
+```bash
+gh workflow run ios.yml -R plaethos99/hyperundervover_android -f release_tag=v0.1.0
+```
+
+The IPA is unsigned. Sideloadly or AltStore signs it with the user's Apple ID. A free Apple ID needs a
+refresh every 7 days.
+
 ## Install notes
 - The full APK has an accessibility service. Play Protect can block sideloaded apps that ask for it,
   which first showed up as "App not installed". The user got it installed afterwards.
@@ -145,6 +177,8 @@ The APK is at `app/build/outputs/apk/debug/app-debug.apk`.
 Things learned on this PC:
 - **Build from `C:\Users\Admin\Downloads\HyperUndercover-Android`, not the worktree.** The worktree path is
   too long for Windows and broke one build.
+- **An APK near 180 MB has empty padding** from repeated builds. Delete `app/build/outputs/apk/debug` and
+  `app/build/intermediates/incremental/packageDebug`, then build again. The right size is about 138 MB.
 - **Memory is tight.** Use `cxx.jobs=3` and
   `--max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g -Pkotlin.daemon.jvmargs=-Xmx1500m`.
   The first full native build takes about 25 minutes. Later builds take 1 to 3 minutes.

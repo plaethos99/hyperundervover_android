@@ -72,3 +72,7 @@ node tools/sync-desktop-prompts.js /path/to/hyperundercover
 ```
 
 Add `--check` to only compare them.
+
+## iPhone app
+
+The iPhone version is in `ios/`. GitHub Actions builds it as an unsigned IPA. See "iPhone app" in `HANDOFF.md`.
