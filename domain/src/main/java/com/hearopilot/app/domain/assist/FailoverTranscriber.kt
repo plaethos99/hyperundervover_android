@@ -4,6 +4,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -11,6 +13,31 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** One speech-to-text service. */
 fun interface SttBackend {
     suspend fun transcribe(wav: ByteArray): String
+}
+
+/**
+ * One backend that tries each of [backends] in turn, or null when there are none. All but the
+ * last get [eachTimeoutMillis]. If none works, the first one's error is reported.
+ */
+fun firstWorking(backends: List<SttBackend>, eachTimeoutMillis: Long = 8_000): SttBackend? {
+    if (backends.size < 2) return backends.firstOrNull()
+    return SttBackend { wav ->
+        var firstError: Exception? = null
+        for ((index, backend) in backends.withIndex()) {
+            try {
+                return@SttBackend if (index == backends.lastIndex) backend.transcribe(wav)
+                else withTimeout(eachTimeoutMillis) { backend.transcribe(wav) }
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                firstError = firstError ?: SttException("Timed out", retryable = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                firstError = firstError ?: e
+            }
+        }
+        throw firstError!!
+    }
 }
 
 /**
@@ -25,7 +52,7 @@ class SttException(
 ) : Exception(message)
 
 /**
- * Groq first, OpenRouter as the backup, by the rules in ANDROID_PLAN.md:
+ * The chosen service (Groq or Cartesia) first, the others as the backup, by the rules in ANDROID_PLAN.md:
  * - no key for one of them: use the other
  * - 429, 5xx, network error or timeout: send the same audio to the backup right away
  * - 429: stay on the backup until retry-after ends
@@ -50,7 +77,7 @@ class FailoverTranscriber(
         val main = primary()
         val spare = backup()
         return when {
-            main == null && spare == null -> throw SttException("No speech service is set up. Add a Groq key in Settings.", retryable = false)
+            main == null && spare == null -> throw SttException("No speech service is set up. Add a Groq or Cartesia key in Settings.", retryable = false)
             spare == null -> withTimeout(soloTimeoutMillis) { main!!.transcribe(wav) }.also { onBackupUsed(false) }
             main == null -> withTimeout(soloTimeoutMillis) { spare.transcribe(wav) }.also { onBackupUsed(true) }
             clock() < skipPrimaryUntil -> withTimeout(soloTimeoutMillis) { spare.transcribe(wav) }.also { onBackupUsed(true) }

@@ -7,12 +7,15 @@ import android.os.Process
 import android.util.Log
 import com.hearopilot.app.data.assist.AudioCapture
 import com.hearopilot.app.data.assist.MicStatus
+import com.hearopilot.app.data.cloud.CartesiaTranscriptionClient
 import com.hearopilot.app.data.cloud.GroqTranscriptionClient
 import com.hearopilot.app.data.datasource.RecognitionResult
 import com.hearopilot.app.data.datasource.SttDataSource
 import com.hearopilot.app.domain.assist.JunkFilter
+import com.hearopilot.app.domain.assist.SttException
 import com.hearopilot.app.domain.audio.SpeechBatcher
 import com.hearopilot.app.domain.audio.WavEncoder
+import com.hearopilot.app.domain.model.TranscriptionProvider
 import com.hearopilot.app.domain.repository.LiveAssistRepository
 import com.k2fsa.sherpa.onnx.Vad
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +30,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Provider
 
 /**
- * Cloud speech-to-text through Groq Whisper (ported from Meetly).
+ * Cloud speech-to-text through Groq Whisper (ported from Meetly), or Cartesia when the user
+ * picked it. Groq detects the language; Cartesia cannot, so it always hears English.
  *
  * The bundled Silero VAD cuts speech from the microphone; [SpeechBatcher] merges segments
  * into ~10 s uploads (Groq bills a 10 s minimum per request) and flushes after 3 s of
@@ -39,6 +43,7 @@ import javax.inject.Provider
 class GroqSttDataSource(
     private val vadProvider: Provider<Vad>,
     private val client: GroqTranscriptionClient,
+    private val cartesia: CartesiaTranscriptionClient,
     private val liveAssistRepository: LiveAssistRepository,
     /** Debug builds only: plays this 16 kHz mono WAV instead of the mic, so a test has known speech. */
     private val testInput: () -> java.io.File? = { null }
@@ -54,6 +59,8 @@ class GroqSttDataSource(
         private const val MIN_UPLOAD_SAMPLES = (SAMPLE_RATE_HZ * 0.3).toInt()
         /** Whisper's prompt is capped at 224 tokens; a few sentences is enough. */
         private const val PROMPT_TAIL_CHARS = 400
+        private const val CARTESIA_LANGUAGE = "en"
+        private const val CARTESIA_ATTEMPTS = 3
         private const val WAV_HEADER_BYTES = 44L
         private const val TEST_CHUNK_MILLIS = 100L
     }
@@ -62,7 +69,7 @@ class GroqSttDataSource(
 
     override suspend fun initialize(modelPath: String): Result<Unit> = runCatching {
         val settings = liveAssistRepository.getSettings().first()
-        require(settings.groqApiKey.isNotBlank()) { "Groq API key is not set. Add it in Settings → Cloud." }
+        require(settings.cloudSpeechOrder.isNotEmpty()) { "No speech key is set. Add a Groq or Cartesia key in Settings → Cloud." }
         withContext(Dispatchers.IO) { vadProvider.get() }
         Unit
     }
@@ -77,6 +84,7 @@ class GroqSttDataSource(
                 v.reset()
             }
         }
+        val service = settings.cloudSpeechOrder.first()
         isRecording = true
         val batcher = SpeechBatcher(sampleRate = SAMPLE_RATE_HZ)
         val uploads = Channel<FloatArray>(Channel.UNLIMITED)
@@ -87,8 +95,11 @@ class GroqSttDataSource(
                 if (batch.size < MIN_UPLOAD_SAMPLES) continue
                 val started = System.currentTimeMillis()
                 try {
-                    val text = client.transcribe(
-                        wav = WavEncoder.encodePcm16(batch, SAMPLE_RATE_HZ),
+                    val wav = WavEncoder.encodePcm16(batch, SAMPLE_RATE_HZ)
+                    val text = if (service == TranscriptionProvider.CARTESIA) {
+                        cartesia.transcribe(wav, settings.cartesiaApiKey, CARTESIA_LANGUAGE, CARTESIA_ATTEMPTS)
+                    } else client.transcribe(
+                        wav = wav,
                         apiKey = settings.groqApiKey,
                         model = settings.groqModel,
                         language = null, // auto-detect, like the on-device multilingual model
@@ -102,6 +113,9 @@ class GroqSttDataSource(
                     }
                 } catch (e: GroqTranscriptionClient.GroqException) {
                     // A bad key or request won't fix itself: stop with a visible error.
+                    if (!e.retryable) throw e
+                    Log.e(TAG, "Dropping ${batch.size / SAMPLE_RATE_HZ}s of speech after retries: ${e.message}")
+                } catch (e: SttException) {
                     if (!e.retryable) throw e
                     Log.e(TAG, "Dropping ${batch.size / SAMPLE_RATE_HZ}s of speech after retries: ${e.message}")
                 } catch (e: java.io.IOException) {
@@ -133,7 +147,7 @@ class GroqSttDataSource(
 
             try {
                 recorder.startRecording()
-                Log.i(TAG, "Recording started (Groq ${settings.groqModel})")
+                Log.i(TAG, "Recording started ($service)")
                 while (isRecording && isActive) {
                     val read = if (testStream != null) {
                         readBuffer.fill(0)
@@ -188,13 +202,13 @@ class GroqSttDataSource(
 }
 
 /**
- * Picks the speech engine for each recording screen: Meet's captions when chosen, Groq when
- * selected and a key is set, otherwise the on-device Parakeet model when downloaded, otherwise whichever of
+ * Picks the speech engine for each recording screen: Meet's captions when chosen, the cloud
+ * (Groq or Cartesia) when selected and a key is set, otherwise the on-device Parakeet model when downloaded, otherwise whichever of
  * the two is usable.
  */
 class RoutingSttDataSource(
     private val onDevice: SttDataSource,
-    private val groq: SttDataSource,
+    private val cloud: SttDataSource,
     private val captions: SttDataSource,
     private val liveAssistRepository: LiveAssistRepository,
     private val isOnDeviceModelDownloaded: () -> Boolean,
@@ -209,18 +223,17 @@ class RoutingSttDataSource(
             return captions.initialize(modelPath)
         }
         val settings = liveAssistRepository.getSettings().first()
-        val hasGroq = settings.groqApiKey.isNotBlank()
         val hasLocal = isOnDeviceModelDownloaded()
         val chosen = when {
-            settings.useGroqTranscription -> groq
+            settings.useCloudTranscription -> cloud
             hasLocal -> onDevice
-            hasGroq -> groq
+            settings.cloudSpeechOrder.isNotEmpty() -> cloud
             else -> return Result.failure(
-                IllegalStateException("No speech engine: add a Groq API key or download the on-device speech model in Settings.")
+                IllegalStateException("No speech engine: add a Groq or Cartesia API key, or download the on-device speech model in Settings.")
             )
         }
         active = chosen
-        Log.i("RoutingSttDataSource", "Speech engine: ${if (chosen === groq) "Groq" else "on-device"}")
+        Log.i("RoutingSttDataSource", "Speech engine: ${if (chosen === cloud) "cloud" else "on-device"}")
         return chosen.initialize(modelPath)
     }
 

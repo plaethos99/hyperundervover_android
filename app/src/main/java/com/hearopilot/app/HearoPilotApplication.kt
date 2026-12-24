@@ -33,6 +33,7 @@ class HearoPilotApplication : Application() {
             val value = line.substringAfter('=').trim()
             when (line.substringBefore('=').trim()) {
                 "groq" -> ApiEndpoints.groq = value
+                "cartesia" -> ApiEndpoints.cartesia = value
                 "deepseek" -> ApiEndpoints.deepSeek = value
                 "openrouter" -> ApiEndpoints.openRouter = value
             }

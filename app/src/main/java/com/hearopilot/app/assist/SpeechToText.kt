@@ -1,10 +1,12 @@
 package com.hearopilot.app.assist
 
+import com.hearopilot.app.data.cloud.CartesiaTranscriptionClient
 import com.hearopilot.app.data.cloud.GroqTranscriptionClient
 import com.hearopilot.app.data.cloud.OpenRouterTranscriptionClient
 import com.hearopilot.app.domain.assist.FailoverTranscriber
 import com.hearopilot.app.domain.assist.SttBackend
 import com.hearopilot.app.domain.assist.SttException
+import com.hearopilot.app.domain.assist.firstWorking
 import com.hearopilot.app.domain.audio.WavEncoder
 import com.hearopilot.app.domain.model.LiveAssistSettings
 import com.hearopilot.app.domain.model.TranscriptionProvider
@@ -24,12 +26,13 @@ import javax.inject.Singleton
 
 /**
  * Interview mode's transcription. Uses the desktop's settings (whisper-large-v3-turbo,
- * temperature 0, English) on Groq, with OpenRouter as the backup, or the on-device model
- * when the user picked it.
+ * temperature 0, English) on Groq, or Cartesia when the user picked it. The other one is the
+ * first backup and OpenRouter the last. The on-device model runs only when picked.
  */
 @Singleton
 class SpeechToText @Inject constructor(
     private val groq: GroqTranscriptionClient,
+    private val cartesia: CartesiaTranscriptionClient,
     private val openRouter: OpenRouterTranscriptionClient,
     private val liveAssistRepository: LiveAssistRepository,
     private val recognizerProvider: Provider<OfflineRecognizer>
@@ -38,8 +41,17 @@ class SpeechToText @Inject constructor(
     val usingBackup: StateFlow<Boolean> = _usingBackup.asStateFlow()
 
     private val failover = FailoverTranscriber(
-        primary = { groqBackend(liveAssistRepository.getSettings().first()) },
-        backup = { openRouterBackend(liveAssistRepository.getSettings().first()) },
+        primary = {
+            val settings = liveAssistRepository.getSettings().first()
+            settings.cloudSpeechOrder.firstOrNull()?.let { backend(it, settings) }
+        },
+        backup = {
+            val settings = liveAssistRepository.getSettings().first()
+            firstWorking(
+                settings.cloudSpeechOrder.drop(1).map { backend(it, settings) } +
+                    listOfNotNull(openRouterBackend(settings))
+            )
+        },
         onBackupUsed = { _usingBackup.value = it }
     )
 
@@ -52,11 +64,14 @@ class SpeechToText @Inject constructor(
         return failover.transcribe(WavEncoder.encodePcm16(samples, VoiceCapture.SAMPLE_RATE), urgent)
     }
 
-    private fun groqBackend(settings: LiveAssistSettings): SttBackend? {
-        val key = settings.groqApiKey.trim()
-        if (key.isEmpty()) return null
+    private fun backend(provider: TranscriptionProvider, settings: LiveAssistSettings): SttBackend {
         // With a backup, fail fast and let it answer. Without one, retry here.
-        val attempts = if (settings.openRouterApiKey.isBlank()) GROQ_SOLO_ATTEMPTS else 1
+        val alone = settings.cloudSpeechOrder.size == 1 && settings.openRouterApiKey.isBlank()
+        val attempts = if (alone) SOLO_ATTEMPTS else 1
+        if (provider == TranscriptionProvider.CARTESIA) {
+            return SttBackend { wav -> cartesia.transcribe(wav, settings.cartesiaApiKey, LANGUAGE, attempts) }
+        }
+        val key = settings.groqApiKey.trim()
         return SttBackend { wav ->
             try {
                 groq.transcribe(
@@ -95,6 +110,6 @@ class SpeechToText @Inject constructor(
 
     private companion object {
         const val LANGUAGE = "en"
-        const val GROQ_SOLO_ATTEMPTS = 3
+        const val SOLO_ATTEMPTS = 3
     }
 }

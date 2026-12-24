@@ -11,6 +11,9 @@ enum class TranscriptionProvider {
     /** Groq-hosted Whisper; audio leaves the phone. */
     GROQ,
 
+    /** Cartesia ink-whisper; audio leaves the phone. English only here. */
+    CARTESIA,
+
     /** Parakeet via Sherpa-ONNX; needs the ~670 MB model download. */
     ON_DEVICE
 }
@@ -44,6 +47,7 @@ data class CloudModelStep(
  * @property nameAlertSound Whether a name mention plays a sound and vibrates
  * @property transcriptionProvider Preferred speech-to-text engine
  * @property groqApiKey User's Groq key for cloud transcription
+ * @property cartesiaApiKey User's Cartesia key for cloud transcription
  * @property groqModel Groq Whisper model id
  */
 data class LiveAssistSettings(
@@ -55,6 +59,7 @@ data class LiveAssistSettings(
     val nameAlertSound: Boolean = true,
     val transcriptionProvider: TranscriptionProvider = TranscriptionProvider.GROQ,
     val groqApiKey: String = "",
+    val cartesiaApiKey: String = "",
     val groqModel: String = DEFAULT_GROQ_MODEL
 ) {
     fun apiKeyFor(provider: CloudProvider): String = when (provider) {
@@ -71,9 +76,22 @@ data class LiveAssistSettings(
     val isCloudAiReady: Boolean
         get() = runnableCloudSteps().isNotEmpty()
 
-    /** True when speech should go to Groq: selected and a key is set. */
-    val useGroqTranscription: Boolean
-        get() = transcriptionProvider == TranscriptionProvider.GROQ && groqApiKey.isNotBlank()
+    /** The cloud speech services that have a key, the user's choice first. */
+    val cloudSpeechOrder: List<TranscriptionProvider>
+        get() {
+            val order = if (transcriptionProvider == TranscriptionProvider.CARTESIA) {
+                listOf(TranscriptionProvider.CARTESIA, TranscriptionProvider.GROQ)
+            } else {
+                listOf(TranscriptionProvider.GROQ, TranscriptionProvider.CARTESIA)
+            }
+            return order.filter {
+                (if (it == TranscriptionProvider.GROQ) groqApiKey else cartesiaApiKey).isNotBlank()
+            }
+        }
+
+    /** True when speech should go to the cloud: selected and a key is set. */
+    val useCloudTranscription: Boolean
+        get() = transcriptionProvider != TranscriptionProvider.ON_DEVICE && cloudSpeechOrder.isNotEmpty()
 
     companion object {
         const val DEFAULT_HAIKU_MODEL = "anthropic/claude-haiku-5.5"

@@ -199,6 +199,33 @@ final class FailoverTests: XCTestCase {
         }
     }
 
+    func testBackupsAreTriedInTurn() async throws {
+        let down: SttBackend = { _ in throw SttError("cartesia down", retryable: true) }
+        let slow: SttBackend = { _ in try await Task.sleep(nanoseconds: 5_000_000_000); return "slow" }
+        let out = try await firstWorking([down, slow, { _ in "router" }], eachTimeout: 0.1)?(Data())
+        XCTAssertEqual(out, "router")
+        do {
+            _ = try await firstWorking([down, { _ in throw SttError("other", retryable: true) }])?(Data())
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error.localizedDescription, "cartesia down")
+        }
+        XCTAssertNil(firstWorking([]))
+    }
+
+    func testChosenServiceComesFirstAndNeedsAKey() {
+        XCTAssertEqual(AssistSettings(openRouterKey: "o", groqKey: "g", cartesiaKey: "c").speechOrder, [.groq, .cartesia, .openRouter])
+        XCTAssertEqual(AssistSettings(groqKey: "g", cartesiaKey: "c", speechFirst: .cartesia).speechOrder, [.cartesia, .groq])
+        XCTAssertEqual(AssistSettings(groqKey: "g", speechFirst: .cartesia).speechOrder, [.groq])
+    }
+
+    func testUploadFormHasTheAudioAndFields() {
+        let request = CloudServices.form("https://api.cartesia.ai/stt", Data("WAVDATA".utf8), key: " k ", fields: [("model", "ink-whisper")])
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer k")
+        let body = String(data: request.httpBody ?? Data(), encoding: .utf8) ?? ""
+        XCTAssertTrue(body.contains("WAVDATA") && body.contains("name=\"model\"\r\n\r\nink-whisper\r\n"))
+    }
+
     func testUrgentAudioAsksBoth() async throws {
         let t = make({ _ in try await Task.sleep(nanoseconds: 1_500_000_000); return "main" }, { _ in "spare" })
         let out = try await t.transcribe(Data(), urgent: true)

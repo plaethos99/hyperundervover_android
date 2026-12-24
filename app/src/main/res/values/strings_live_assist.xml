@@ -54,23 +54,27 @@
 
     <!-- Cloud setup (Groq transcription, OpenRouter AI) -->
     <string name="cloud_setup_title">Connect your cloud models</string>
-    <string name="cloud_setup_subtitle">HyperUndercover transcribes with Groq Whisper and answers with DeepSeek Flash, using your own keys. No large downloads needed.</string>
+    <string name="cloud_setup_subtitle">HyperUndercover transcribes with Groq or Cartesia and answers with DeepSeek Flash, using your own keys. No large downloads needed.</string>
     <string name="cloud_groq_key">Groq API key</string>
     <string name="cloud_groq_key_hint">For transcription. Get one at console.groq.com/keys</string>
+    <string name="cloud_cartesia_key">Cartesia API key</string>
+    <string name="cloud_cartesia_key_hint">For transcription, instead of Groq or as its backup. Get one at play.cartesia.ai/keys</string>
     <string name="cloud_deepseek_key_hint">For answers, chat, screenshots and web search. Get one at platform.deepseek.com</string>
     <string name="cloud_openrouter_key_hint">Optional backup if DeepSeek fails. Get one at openrouter.ai/keys.</string>
-    <string name="cloud_setup_privacy">Your audio goes to Groq and your text goes to DeepSeek, using your own keys. Keys stay encrypted on this phone.</string>
+    <string name="cloud_setup_privacy">Your audio goes to Groq, Cartesia or OpenRouter, whichever you add a key for, and your text goes to DeepSeek, using your own keys. Keys stay encrypted on this phone.</string>
     <string name="cloud_setup_continue">Continue</string>
     <string name="cloud_setup_use_on_device">Use on-device models instead</string>
     <string name="settings_cloud_title">Cloud models &amp; API keys</string>
-    <string name="settings_cloud_desc">Groq transcription, DeepSeek answers and your API keys</string>
+    <string name="settings_cloud_desc">Groq or Cartesia transcription, DeepSeek answers and your API keys</string>
     <string name="cloud_transcription_title">Transcription</string>
     <string name="cloud_transcription_groq">Groq Whisper (cloud)</string>
+    <string name="cloud_transcription_cartesia">Cartesia (cloud, English)</string>
+    <string name="cloud_transcription_backup">In Interview mode, if the one you pick fails, the other is used when it has a key.</string>
     <string name="cloud_transcription_on_device">On-device (needs the speech model download)</string>
     <string name="live_assist_cloud_toggle_ai">Use cloud AI</string>
     <string name="live_assist_cloud_desc_ai">AI insights, summaries and answers use the models below with your own keys. Turn off to use only the on-device model.</string>
     <string name="cloud_stt_model_title">On-device speech model</string>
-    <string name="cloud_stt_model_ready">Downloaded. Used when on-device transcription is selected or no Groq key is set.</string>
+    <string name="cloud_stt_model_ready">Downloaded. Used when on-device transcription is selected or no cloud speech key is set.</string>
     <string name="cloud_stt_model_optional">Optional (~670 MB). Lets you transcribe offline.</string>
     <string name="cloud_stt_model_needed">Needed for on-device transcription (~670 MB).</string>
     <string name="cloud_stt_model_downloading">Downloading… %1$d%%</string>

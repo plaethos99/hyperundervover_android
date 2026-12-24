@@ -6,6 +6,7 @@ package com.hearopilot.app.data.cloud
  */
 object ApiEndpoints {
     @Volatile var groq = "https://api.groq.com/openai/v1"
+    @Volatile var cartesia = "https://api.cartesia.ai"
     @Volatile var deepSeek = "https://api.deepseek.com"
     @Volatile var openRouter = "https://openrouter.ai/api/v1"
 }

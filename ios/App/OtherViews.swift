@@ -9,13 +9,24 @@ struct SettingsView: View {
         Form {
             Section {
                 KeyField(name: "Groq", key: .groq)
+                KeyField(name: "Cartesia", key: .cartesia)
                 KeyField(name: "DeepSeek", key: .deepSeek)
                 KeyField(name: "OpenRouter", key: .openRouter)
                 if let problem = model.keyProblem { Text(problem).foregroundStyle(.red) }
             } header: {
                 Text("API keys")
             } footer: {
-                Text("Groq turns speech into text. DeepSeek writes the answers. OpenRouter is the backup for both. Keys are saved in this iPhone's Keychain.")
+                Text("Groq or Cartesia turns speech into text, so you need only one of them. DeepSeek writes the answers. OpenRouter is the backup for both. Keys are saved in this iPhone's Keychain.")
+            }
+            Section {
+                Picker("Use first", selection: $model.speechFirst) {
+                    Text("Groq").tag(SpeechService.groq)
+                    Text("Cartesia").tag(SpeechService.cartesia)
+                }
+            } header: {
+                Text("Speech to text")
+            } footer: {
+                Text("If the first one fails, the other is used when it has a key.")
             }
             Section("Answers") {
                 Toggle("Add web search results", isOn: $model.webSearch)
@@ -27,7 +38,7 @@ struct SettingsView: View {
                 }
             }
             Section {
-                Text("Speech is sent to Groq or OpenRouter. Questions, your resume and photos are sent to DeepSeek or OpenRouter. Saved sessions stay on this iPhone.")
+                Text("Speech is sent to Groq, Cartesia or OpenRouter. Questions, your resume and photos are sent to DeepSeek or OpenRouter. Saved sessions stay on this iPhone.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }

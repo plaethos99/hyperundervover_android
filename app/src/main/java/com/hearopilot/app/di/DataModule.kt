@@ -60,6 +60,7 @@ object DataModule {
         recognizerProvider: javax.inject.Provider<OfflineRecognizer>,
         vadProvider: javax.inject.Provider<Vad>,
         groqClient: GroqTranscriptionClient,
+        cartesiaClient: com.hearopilot.app.data.cloud.CartesiaTranscriptionClient,
         liveAssistRepository: LiveAssistRepository,
         modelDownloadManager: ModelDownloadManager,
         assistStore: AssistStore
@@ -67,7 +68,7 @@ object DataModule {
         val audioManager = context.getSystemService(AudioManager::class.java)
         return RoutingSttDataSource(
             onDevice = SherpaOnnxDataSource(context, recognizerProvider, vadProvider, audioManager),
-            groq = GroqSttDataSource(vadProvider, groqClient, liveAssistRepository) {
+            cloud = GroqSttDataSource(vadProvider, groqClient, cartesiaClient, liveAssistRepository) {
                 if (!BuildConfig.DEBUG) null
                 else File(context.getExternalFilesDir(null), "mic_input.wav").takeIf { it.exists() }
             },

@@ -208,10 +208,11 @@ fun LibellulaApp(openRoute: String? = null, onRouteOpened: () -> Unit = {}) {
                 onStartLlm = { setupViewModel.startLlmDownload() },
                 onRetryLlm = { setupViewModel.retryLlmDownload() },
                 onSkipLlm = { setupViewModel.skipLlmDownload() },
-                onSaveCloudKeys = { groq, deepSeek, openRouter -> setupViewModel.saveCloudKeysAndFinish(groq, deepSeek, openRouter) },
+                onSaveCloudKeys = setupViewModel::saveCloudKeysAndFinish,
                 onUseOnDevice = { setupViewModel.useOnDeviceModels() },
                 onGoBack = { setupViewModel.goToPreviousStep() },
-                configuredCloudKeys = setupViewModel.configuredCloudKeys
+                configuredCloudKeys = setupViewModel.configuredCloudKeys,
+                configuredCartesiaKey = setupViewModel.configuredCartesiaKey
             )
         }
 

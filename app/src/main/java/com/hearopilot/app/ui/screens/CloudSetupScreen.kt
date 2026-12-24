@@ -24,21 +24,24 @@ import com.hearopilot.app.ui.icons.AppIcons
  * The default path needs no model downloads. "Use on-device models instead" leads to the
  * existing Parakeet and Gemma download steps.
  *
- * @param onSave Saves the keys and finishes onboarding (Groq key required, the others optional)
+ * @param onSave Saves the keys and finishes onboarding (a Groq or Cartesia key required, the others optional)
  * @param onUseOnDevice Switches to on-device models and continues to the download steps
  * @param initialGroqKey Pre-filled Groq key
+ * @param initialCartesiaKey Pre-filled Cartesia key
  * @param initialDeepSeekKey Pre-filled DeepSeek key
  * @param initialOpenRouterKey Pre-filled OpenRouter key
  */
 @Composable
 fun CloudSetupScreen(
-    onSave: (groqKey: String, deepSeekKey: String, openRouterKey: String) -> Unit,
+    onSave: (groqKey: String, cartesiaKey: String, deepSeekKey: String, openRouterKey: String) -> Unit,
     onUseOnDevice: () -> Unit,
     initialGroqKey: String = "",
+    initialCartesiaKey: String = "",
     initialDeepSeekKey: String = "",
     initialOpenRouterKey: String = ""
 ) {
     var groqKey by remember { mutableStateOf(initialGroqKey) }
+    var cartesiaKey by remember { mutableStateOf(initialCartesiaKey) }
     var deepSeekKey by remember { mutableStateOf(initialDeepSeekKey) }
     var openRouterKey by remember { mutableStateOf(initialOpenRouterKey) }
 
@@ -77,6 +80,12 @@ fun CloudSetupScreen(
                 supporting = stringResource(R.string.cloud_groq_key_hint)
             )
             KeyField(
+                value = cartesiaKey,
+                onValueChange = { cartesiaKey = it },
+                label = stringResource(R.string.cloud_cartesia_key),
+                supporting = stringResource(R.string.cloud_cartesia_key_hint)
+            )
+            KeyField(
                 value = deepSeekKey,
                 onValueChange = { deepSeekKey = it },
                 label = stringResource(R.string.live_assist_deepseek_key),
@@ -98,8 +107,8 @@ fun CloudSetupScreen(
 
             GradientButton(
                 text = stringResource(R.string.cloud_setup_continue),
-                onClick = { onSave(groqKey.trim(), deepSeekKey.trim(), openRouterKey.trim()) },
-                enabled = groqKey.isNotBlank(),
+                onClick = { onSave(groqKey.trim(), cartesiaKey.trim(), deepSeekKey.trim(), openRouterKey.trim()) },
+                enabled = groqKey.isNotBlank() || cartesiaKey.isNotBlank(),
                 modifier = Modifier.fillMaxWidth()
             )
             TextButton(onClick = onUseOnDevice) {

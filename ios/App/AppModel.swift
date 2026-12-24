@@ -4,7 +4,7 @@ import Security
 
 /// API keys, in the iPhone's Keychain. They never leave this phone except to their own service.
 enum KeyStore {
-    enum Key: String, CaseIterable { case groq, deepSeek, openRouter }
+    enum Key: String, CaseIterable { case groq, cartesia, deepSeek, openRouter }
 
     private static func query(_ key: Key) -> [String: Any] {
         [
@@ -86,6 +86,7 @@ final class AppModel: ObservableObject {
     @Published var skill: String { didSet { defaults.set(skill, forKey: "skill") } }
     @Published var webSearch: Bool { didSet { defaults.set(webSearch, forKey: "webSearch") } }
     @Published var voiceMode: VoiceMode { didSet { defaults.set(voiceMode.rawValue, forKey: "voiceMode") } }
+    @Published var speechFirst: SpeechService { didSet { defaults.set(speechFirst.rawValue, forKey: "speechFirst") } }
     @Published var brief: MeetingBrief {
         didSet { defaults.set(try? JSONEncoder().encode(brief), forKey: "brief") }
     }
@@ -103,6 +104,7 @@ final class AppModel: ObservableObject {
         skill = defaults.string(forKey: "skill") ?? ""
         webSearch = defaults.bool(forKey: "webSearch")
         voiceMode = VoiceMode(rawValue: defaults.string(forKey: "voiceMode") ?? "") ?? .auto
+        speechFirst = SpeechService(rawValue: defaults.string(forKey: "speechFirst") ?? "") ?? .groq
         brief = defaults.data(forKey: "brief").flatMap { try? JSONDecoder().decode(MeetingBrief.self, from: $0) } ?? MeetingBrief()
         do {
             prompts = try DesktopPrompts.load(from: Bundle.main.bundleURL.appendingPathComponent("desktop"))
@@ -124,13 +126,14 @@ final class AppModel: ObservableObject {
     private func has(_ key: KeyStore.Key) -> Bool { !(keys[key] ?? "").isEmpty }
 
     var setupProblem: String? {
-        if !has(.groq) && !has(.openRouter) { return "Add a Groq key so the app can hear" }
+        if settings.speechOrder.isEmpty { return "Add a Groq or Cartesia key so the app can hear" }
         if !has(.deepSeek) && !has(.openRouter) { return "Add a DeepSeek key so the app can answer" }
         return nil
     }
 
     var settings: AssistSettings {
-        AssistSettings(deepSeekKey: keys[.deepSeek] ?? "", openRouterKey: keys[.openRouter] ?? "", groqKey: keys[.groq] ?? "")
+        AssistSettings(deepSeekKey: keys[.deepSeek] ?? "", openRouterKey: keys[.openRouter] ?? "", groqKey: keys[.groq] ?? "",
+                       cartesiaKey: keys[.cartesia] ?? "", speechFirst: speechFirst)
     }
 
     var context: AssistContext {
@@ -146,21 +149,21 @@ final class AppModel: ObservableObject {
         context: { [unowned self] in await self.context }
     )
 
-    private func groqBackend() -> SttBackend? {
-        let key = settings.groqKey
-        if key.isEmpty { return nil }
-        return { wav in try await CloudServices.groqTranscribe(wav, key: key) }
+    private var speechBackends: [SttBackend] {
+        let settings = self.settings
+        return settings.speechOrder.map { service in
+            let key = settings.speechKey(service)
+            return { wav in try await CloudServices.transcribe(service, wav, key: key) }
+        }
     }
 
-    private func openRouterBackend() -> SttBackend? {
-        let key = settings.openRouterKey
-        if key.isEmpty { return nil }
-        return { wav in try await CloudServices.openRouterTranscribe(wav, key: key) }
-    }
+    private func primarySpeech() -> SttBackend? { speechBackends.first }
+
+    private func backupSpeech() -> SttBackend? { firstWorking(Array(speechBackends.dropFirst())) }
 
     private lazy var transcriber = FailoverTranscriber(
-        primary: { [unowned self] () async -> SttBackend? in await self.groqBackend() },
-        backup: { [unowned self] () async -> SttBackend? in await self.openRouterBackend() }
+        primary: { [unowned self] () async -> SttBackend? in await self.primarySpeech() },
+        backup: { [unowned self] () async -> SttBackend? in await self.backupSpeech() }
     )
 
     var transcribe: InterviewEngine.Transcribe {

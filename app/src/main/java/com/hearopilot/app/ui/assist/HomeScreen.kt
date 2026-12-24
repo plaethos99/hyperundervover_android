@@ -124,7 +124,7 @@ fun HomeScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            if (settings.groqApiKey.isBlank() || settings.deepSeekApiKey.isBlank()) {
+            if (settings.cloudSpeechOrder.isEmpty() || settings.deepSeekApiKey.isBlank()) {
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable { onNavigate("settings") },
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)

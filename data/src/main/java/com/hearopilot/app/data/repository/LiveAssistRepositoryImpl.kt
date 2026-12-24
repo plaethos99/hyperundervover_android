@@ -47,6 +47,7 @@ class LiveAssistRepositoryImpl(
         val NAME_ALERT_SOUND = booleanPreferencesKey("name_alert_sound")
         val TRANSCRIPTION_PROVIDER = stringPreferencesKey("transcription_provider")
         val GROQ_API_KEY = stringPreferencesKey("groq_api_key")
+        val CARTESIA_API_KEY = stringPreferencesKey("cartesia_api_key")
         val GROQ_MODEL = stringPreferencesKey("groq_model")
     }
 
@@ -86,6 +87,7 @@ class LiveAssistRepositoryImpl(
                 ?.let { stored -> TranscriptionProvider.entries.firstOrNull { it.name == stored } }
                 ?: defaults.transcriptionProvider,
             groqApiKey = SecretCipher.decrypt(prefs[Keys.GROQ_API_KEY]),
+            cartesiaApiKey = SecretCipher.decrypt(prefs[Keys.CARTESIA_API_KEY]),
             groqModel = prefs[Keys.GROQ_MODEL]
                 ?.takeIf { it in LiveAssistSettings.GROQ_MODELS }
                 ?: defaults.groqModel
@@ -102,6 +104,7 @@ class LiveAssistRepositoryImpl(
             prefs[Keys.NAME_ALERT_SOUND] = settings.nameAlertSound
             prefs[Keys.TRANSCRIPTION_PROVIDER] = settings.transcriptionProvider.name
             prefs[Keys.GROQ_API_KEY] = SecretCipher.encrypt(settings.groqApiKey.trim())
+            prefs[Keys.CARTESIA_API_KEY] = SecretCipher.encrypt(settings.cartesiaApiKey.trim())
             prefs[Keys.GROQ_MODEL] = settings.groqModel
         }
     }

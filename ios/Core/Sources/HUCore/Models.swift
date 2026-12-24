@@ -133,6 +133,9 @@ public enum CloudProvider: String, Codable, Sendable {
     public var label: String { rawValue }
 }
 
+/// Cloud speech-to-text services.
+public enum SpeechService: String, Codable, Sendable { case groq, cartesia, openRouter }
+
 /// One cloud model in the answer chain. Steps are tried in order.
 public struct CloudModelStep: Equatable, Sendable {
     public var provider: CloudProvider
@@ -169,13 +172,33 @@ public struct AssistSettings: Sendable {
     public var deepSeekKey: String
     public var openRouterKey: String
     public var groqKey: String
+    public var cartesiaKey: String
+    /// Which cloud speech service is asked first
+    public var speechFirst: SpeechService
 
     public init(chain: [CloudModelStep] = AssistSettings.defaultChain, deepSeekKey: String = "",
-                openRouterKey: String = "", groqKey: String = "") {
+                openRouterKey: String = "", groqKey: String = "",
+                cartesiaKey: String = "", speechFirst: SpeechService = .groq) {
         self.chain = chain
         self.deepSeekKey = deepSeekKey
         self.openRouterKey = openRouterKey
         self.groqKey = groqKey
+        self.cartesiaKey = cartesiaKey
+        self.speechFirst = speechFirst
+    }
+
+    /// The speech services that have a key, in the order to try them. OpenRouter is always last.
+    public var speechOrder: [SpeechService] {
+        let order: [SpeechService] = speechFirst == .cartesia ? [.cartesia, .groq, .openRouter] : [.groq, .cartesia, .openRouter]
+        return order.filter { !speechKey($0).isEmpty }
+    }
+
+    public func speechKey(_ service: SpeechService) -> String {
+        switch service {
+        case .groq: return groqKey.trimmed
+        case .cartesia: return cartesiaKey.trimmed
+        case .openRouter: return openRouterKey.trimmed
+        }
     }
 
     public func key(for provider: CloudProvider) -> String {

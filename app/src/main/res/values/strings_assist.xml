@@ -22,7 +22,7 @@
     <string name="home_job_description_loaded">Added. Answers are tailored to it.</string>
     <string name="home_interview_history">Interview sessions</string>
     <string name="home_meet_history">Meetings and recordings</string>
-    <string name="home_keys_missing">Add your Groq and DeepSeek keys in Settings to start.</string>
+    <string name="home_keys_missing">Add a Groq or Cartesia key, and a DeepSeek key, in Settings to start.</string>
     <string name="home_open_settings">Open Settings</string>
 
     <!-- How the app hears the call -->

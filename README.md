@@ -28,7 +28,7 @@ app with HearoPilot. See `NOTICE` for credits and `LICENSE` for the Apache 2.0 l
 Type your keys in the app's Settings. They are stored encrypted with an Android Keystore key.
 They are never built into the APK and never belong in this project.
 
-- **Groq:** transcription
+- **Groq or Cartesia:** transcription. One is enough; the other works as a backup
 - **DeepSeek:** answers, chat, images and web search
 - **OpenRouter (optional):** backup transcription and backup answers
 

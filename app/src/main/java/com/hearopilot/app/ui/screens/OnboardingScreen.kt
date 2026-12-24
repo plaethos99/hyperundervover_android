@@ -63,10 +63,11 @@ fun OnboardingScreen(
     onStartLlm: () -> Unit,
     onRetryLlm: () -> Unit,
     onSkipLlm: () -> Unit,
-    onSaveCloudKeys: (groqKey: String, deepSeekKey: String, openRouterKey: String) -> Unit,
+    onSaveCloudKeys: (groqKey: String, cartesiaKey: String, deepSeekKey: String, openRouterKey: String) -> Unit,
     onUseOnDevice: () -> Unit,
     onGoBack: () -> Unit,
-    configuredCloudKeys: Triple<String, String, String> = Triple("", "", "")
+    configuredCloudKeys: Triple<String, String, String> = Triple("", "", ""),
+    configuredCartesiaKey: String = ""
 ) {
     // Track previous step to determine slide direction
     var previousStep by remember { mutableStateOf(currentStep) }
@@ -96,6 +97,7 @@ fun OnboardingScreen(
                     onSave = onSaveCloudKeys,
                     onUseOnDevice = onUseOnDevice,
                     initialGroqKey = configuredCloudKeys.first,
+                    initialCartesiaKey = configuredCartesiaKey,
                     initialDeepSeekKey = configuredCloudKeys.second,
                     initialOpenRouterKey = configuredCloudKeys.third
                 )

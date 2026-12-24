@@ -19,7 +19,26 @@ public struct SttError: LocalizedError, Sendable {
 /// Sends one WAV clip and returns its text.
 public typealias SttBackend = @Sendable (Data) async throws -> String
 
-/// Groq first, OpenRouter as the backup, with the same rules as the Android app:
+/// One backend that tries each in turn, or nil when there are none. All but the last get
+/// `eachTimeout` seconds. If none works, the first one's error is reported.
+public func firstWorking(_ backends: [SttBackend], eachTimeout: Double = 8) -> SttBackend? {
+    if backends.count < 2 { return backends.first }
+    return { wav in
+        var firstError: Error?
+        for (index, backend) in backends.enumerated() {
+            do {
+                if index == backends.count - 1 { return try await backend(wav) }
+                return try await withTimeout(eachTimeout) { try await backend(wav) }
+            } catch {
+                try Task.checkCancellation()
+                firstError = firstError ?? error
+            }
+        }
+        throw firstError ?? TimeoutError()
+    }
+}
+
+/// The chosen service (Groq or Cartesia) first, the others as the backup, with the same rules as the Android app:
 /// - no key for one of them: use the other
 /// - 429, 5xx, network error or timeout: send the same audio to the backup right away
 /// - 429: stay on the backup until retry-after ends
@@ -57,7 +76,7 @@ public actor FailoverTranscriber {
         let limit = soloTimeout
         switch (await primary(), await backup()) {
         case (nil, nil):
-            throw SttError("No speech service is set up. Add a Groq key in Settings.", retryable: false)
+            throw SttError("No speech service is set up. Add a Groq or Cartesia key in Settings.", retryable: false)
         case (let main?, nil):
             return try await withTimeout(limit) { try await main(wav) }
         case (nil, let spare?):

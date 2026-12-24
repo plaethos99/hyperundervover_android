@@ -110,6 +110,7 @@ func jsonObject(_ data: Data) -> [String: Any]? {
 /// The real services, over HTTPS.
 public struct CloudServices: ChatClient {
     static let groq = "https://api.groq.com/openai/v1"
+    static let cartesia = "https://api.cartesia.ai"
     static let deepSeek = "https://api.deepseek.com"
     static let openRouter = "https://openrouter.ai/api/v1"
     static let openRouterSpeechModel = "openai/whisper-large-v3-turbo"
@@ -180,25 +181,42 @@ public struct CloudServices: ChatClient {
         return (jsonObject(data)?["text"] as? String ?? "").trimmed
     }
 
-    public static func groqTranscribe(_ wav: Data, key: String) async throws -> String {
+    /// Sends one clip to the given service.
+    public static func transcribe(_ service: SpeechService, _ wav: Data, key: String) async throws -> String {
+        switch service {
+        case .groq:
+            return try await speech(form(
+                "\(groq)/audio/transcriptions", wav, key: key,
+                fields: [("model", AssistSettings.groqModel), ("response_format", "json"), ("temperature", "0"), ("language", "en")]
+            ), service: "Groq")
+        case .cartesia:
+            var request = form("\(cartesia)/stt", wav, key: key, fields: [("model", "ink-whisper"), ("language", "en")])
+            request.setValue("2026-08-14", forHTTPHeaderField: "Cartesia-Version")
+            return try await speech(request, service: "Cartesia")
+        case .openRouter:
+            return try await openRouterTranscribe(wav, key: key)
+        }
+    }
+
+    /// An upload form with the audio and some fields.
+    static func form(_ url: String, _ wav: Data, key: String, fields: [(String, String)]) -> URLRequest {
         let boundary = "----HyperUndercover\(UUID().uuidString)"
         var body = Data()
         func add(_ text: String) { body.append(Data(text.utf8)) }
         add("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n")
         body.append(wav)
         add("\r\n")
-        for (name, value) in [("model", AssistSettings.groqModel), ("response_format", "json"),
-                              ("temperature", "0"), ("language", "en")] {
+        for (name, value) in fields {
             add("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n")
         }
         add("--\(boundary)--\r\n")
-        var request = Self.request("\(groq)/audio/transcriptions", key: key, timeout: 60,
+        var request = Self.request(url, key: key, timeout: 60,
                               type: "multipart/form-data; boundary=\(boundary)")
         request.httpBody = body
-        return try await speech(request, service: "Groq")
+        return request
     }
 
-    public static func openRouterTranscribe(_ wav: Data, key: String) async throws -> String {
+    private static func openRouterTranscribe(_ wav: Data, key: String) async throws -> String {
         var request = Self.request("\(openRouter)/audio/transcriptions", key: key, timeout: 30)
         let body: [String: Any] = [
             "model": openRouterSpeechModel,

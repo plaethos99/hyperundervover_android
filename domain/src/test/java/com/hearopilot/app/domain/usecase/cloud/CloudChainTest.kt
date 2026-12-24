@@ -40,11 +40,20 @@ class CloudChainTest {
         assertEquals(LiveAssistSettings.DEFAULT_DEEPSEEK_MODEL, defaults.chain.first().model)
         // Nothing runs without the user's own keys.
         assertFalse(defaults.isCloudAiReady)
-        assertFalse(defaults.useGroqTranscription)
+        assertFalse(defaults.useCloudTranscription)
         val keyed = defaults.copy(openRouterApiKey = "or", groqApiKey = "gq")
         assertTrue(keyed.isCloudAiReady)
-        assertTrue(keyed.useGroqTranscription)
-        assertFalse(keyed.copy(transcriptionProvider = TranscriptionProvider.ON_DEVICE).useGroqTranscription)
+        assertTrue(keyed.useCloudTranscription)
+        assertFalse(keyed.copy(transcriptionProvider = TranscriptionProvider.ON_DEVICE).useCloudTranscription)
+    }
+
+    @Test
+    fun `the chosen speech service comes first and needs a key`() {
+        val both = LiveAssistSettings(groqApiKey = "g", cartesiaApiKey = "c")
+        assertEquals(listOf(TranscriptionProvider.GROQ, TranscriptionProvider.CARTESIA), both.cloudSpeechOrder)
+        val chosen = both.copy(transcriptionProvider = TranscriptionProvider.CARTESIA)
+        assertEquals(listOf(TranscriptionProvider.CARTESIA, TranscriptionProvider.GROQ), chosen.cloudSpeechOrder)
+        assertEquals(listOf(TranscriptionProvider.CARTESIA), both.copy(groqApiKey = "").cloudSpeechOrder)
     }
 
     @Test

@@ -456,12 +456,12 @@ class MainViewModel @Inject constructor(
         // accumulated duration each time the user starts (or resumes) recording.
         conservativeThreadsApplied = false
 
-        // Need either Groq (cloud) or the downloaded on-device speech model.
-        val hasGroqKey = _uiState.value.liveAssistSettings.groqApiKey.isNotBlank()
-        if (!hasGroqKey && !modelDownloadManager.isSttModelDownloaded()) {
+        // Need either a cloud speech key or the downloaded on-device speech model.
+        val hasSpeechKey = _uiState.value.liveAssistSettings.cloudSpeechOrder.isNotEmpty()
+        if (!hasSpeechKey && !modelDownloadManager.isSttModelDownloaded()) {
             Log.e(TAG, "No speech engine available, cannot start recording")
             _uiState.update {
-                it.copy(error = "Add a Groq API key or download the on-device speech model in Settings.")
+                it.copy(error = "Add a Groq or Cartesia API key, or download the on-device speech model in Settings.")
             }
             return
         }
@@ -722,12 +722,12 @@ class MainViewModel @Inject constructor(
             // that never completes, so transcriptionJob.collect{} never returns on its own;
             // sttCompleted signals when the upstream STT flow has finished instead, and the
             // timeout is only a safety net. On device, the flush-on-stop inference decodes at
-            // most 30 s of audio in ~2–3 s, so 4 s is enough. Groq uploads the final batch
+            // most 30 s of audio in ~2–3 s, so 4 s is enough. The cloud path uploads the final batch
             // after Stop (up to 30 s of speech, with retries), so it gets up to 20 s.
             val live = _uiState.value.liveAssistSettings
-            val usingGroq = live.groqApiKey.isNotBlank() &&
-                (live.useGroqTranscription || !modelDownloadManager.isSttModelDownloaded())
-            withTimeoutOrNull(if (usingGroq) 20_000L else 4_000L) { sttCompleted?.await() }
+            val usingCloud = live.cloudSpeechOrder.isNotEmpty() &&
+                (live.useCloudTranscription || !modelDownloadManager.isSttModelDownloaded())
+            withTimeoutOrNull(if (usingCloud) 20_000L else 4_000L) { sttCompleted?.await() }
             // Upstream done: give the collector a moment to save the last segment.
             withTimeoutOrNull(500L) { transcriptionJob?.join() }
             sttCompleted = null

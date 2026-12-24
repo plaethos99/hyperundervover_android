@@ -194,6 +194,16 @@ class FailoverTranscriberTest {
     }
 
     @Test
+    fun `backups are tried in turn and the first error is reported`() = runTest {
+        val down = SttBackend { throw SttException("cartesia down", retryable = true) }
+        val slow = SttBackend { kotlinx.coroutines.delay(60_000); "slow" }
+        assertEquals("router", firstWorking(listOf(down, slow, SttBackend { "router" }))!!.transcribe(wav))
+        val none = firstWorking(listOf(down, SttBackend { throw java.io.IOException("other") }))!!
+        assertEquals("cartesia down", runCatching { none.transcribe(wav) }.exceptionOrNull()?.message)
+        assertEquals(null, firstWorking(emptyList()))
+    }
+
+    @Test
     fun `a missing key uses the other service`() = runTest {
         assertEquals("router", transcriber(null) { "router" }.transcribe(wav))
         assertEquals("groq", transcriber({ "groq" }, null).transcribe(wav))

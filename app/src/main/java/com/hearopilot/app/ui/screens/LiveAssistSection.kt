@@ -362,6 +362,7 @@ fun LiveAssistSettingsSheet(
                         stringResource(
                             when (provider) {
                                 TranscriptionProvider.GROQ -> R.string.cloud_transcription_groq
+                                TranscriptionProvider.CARTESIA -> R.string.cloud_transcription_cartesia
                                 TranscriptionProvider.ON_DEVICE -> R.string.cloud_transcription_on_device
                             }
                         ),
@@ -369,11 +370,21 @@ fun LiveAssistSettingsSheet(
                     )
                 }
             }
-            if (draft.transcriptionProvider == TranscriptionProvider.GROQ) {
+            if (draft.transcriptionProvider != TranscriptionProvider.ON_DEVICE) {
+                Text(
+                    stringResource(R.string.cloud_transcription_backup),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 ApiKeyField(
                     value = draft.groqApiKey,
                     onValueChange = { draft = draft.copy(groqApiKey = it) },
                     label = stringResource(R.string.cloud_groq_key)
+                )
+                ApiKeyField(
+                    value = draft.cartesiaApiKey,
+                    onValueChange = { draft = draft.copy(cartesiaApiKey = it) },
+                    label = stringResource(R.string.cloud_cartesia_key)
                 )
             }
 

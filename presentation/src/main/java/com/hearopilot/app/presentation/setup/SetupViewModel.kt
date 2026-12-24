@@ -81,6 +81,9 @@ class SetupViewModel @Inject constructor(
         runBlocking { liveAssistRepository.getSettings().first() }
             .let { Triple(it.groqApiKey, it.deepSeekApiKey, it.openRouterApiKey) }
 
+    val configuredCartesiaKey: String =
+        runBlocking { liveAssistRepository.getSettings().first() }.cartesiaApiKey
+
     private val _isOnboardingComplete = MutableStateFlow(false)
     val isOnboardingComplete: StateFlow<Boolean> = _isOnboardingComplete.asStateFlow()
 
@@ -111,11 +114,11 @@ class SetupViewModel @Inject constructor(
 
         // Read synchronously so the first frame already knows where to start (DataStore's
         // first read is a small local file).
-        val hasGroqKey = runBlocking { liveAssistRepository.getSettings().first() }.groqApiKey.isNotBlank()
+        val hasSpeechKey = runBlocking { liveAssistRepository.getSettings().first() }.cloudSpeechOrder.isNotEmpty()
 
         if (onboardingComplete) {
-            // Re-verify a speech engine is still available: Groq key or on-device model files
-            if (!_isSttReady.value && !hasGroqKey) {
+            // Re-verify a speech engine is still available: a cloud speech key or on-device model files
+            if (!_isSttReady.value && !hasSpeechKey) {
                 Log.w(TAG, "Onboarding was completed but STT model files are missing, restarting STT download step")
                 _isOnboardingComplete.value = false
                 _currentStep.value = OnboardingStep.STT_DOWNLOAD
@@ -212,16 +215,17 @@ class SetupViewModel @Inject constructor(
     }
 
     /**
-     * Default path: save the cloud keys (Groq for speech, OpenRouter for Claude Haiku) and
+     * Default path: save the cloud keys (Groq or Cartesia for speech, OpenRouter for Claude Haiku) and
      * finish onboarding without downloading any model.
      */
-    fun saveCloudKeysAndFinish(groqKey: String, deepSeekKey: String, openRouterKey: String) {
+    fun saveCloudKeysAndFinish(groqKey: String, cartesiaKey: String, deepSeekKey: String, openRouterKey: String) {
         viewModelScope.launch {
             val current = liveAssistRepository.getSettings().first()
             liveAssistRepository.saveSettings(
                 current.copy(
-                    transcriptionProvider = TranscriptionProvider.GROQ,
+                    transcriptionProvider = if (groqKey.isBlank()) TranscriptionProvider.CARTESIA else TranscriptionProvider.GROQ,
                     groqApiKey = groqKey.trim(),
+                    cartesiaApiKey = cartesiaKey.trim(),
                     deepSeekApiKey = deepSeekKey.trim().ifBlank { current.deepSeekApiKey },
                     openRouterApiKey = openRouterKey.trim().ifBlank { current.openRouterApiKey },
                     cloudEnabled = true
