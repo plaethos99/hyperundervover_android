@@ -27,3 +27,6 @@ google-services.json
 # JVM crash logs can list environment variables
 hs_err_pid*.log
 replay_pid*.log
+
+# iPhone builds
+*.ipa

@@ -1,0 +1,40 @@
+# XcodeGen project. On a Mac: brew install xcodegen && xcodegen generate
+name: HyperUndercover
+options:
+  bundleIdPrefix: com.hyperundercover
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  HUCore:
+    path: Core
+targets:
+  HyperUndercover:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      # The desktop prompts: the same files the Android app ships
+      - path: ../app/src/main/assets/desktop
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: HUCore
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: HyperUndercover
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: Listens to the questions so it can show you an answer.
+        NSCameraUsageDescription: Takes a photo of a question so it can be answered.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hyperundercover.mobile
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
