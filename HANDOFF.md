@@ -22,7 +22,7 @@ HearoPilot's code (Apache 2.0, credited in `NOTICE`).
 | Code (GitHub repo, **public** since at least 24 Dec 2026) | `github.com/plaethos99/hyperundervover_android`, branch `main` |
 | Same code in the desktop repo | `android-app/` on branch `claude/android-combined-764083` (not pushed). Commits since the desktop repo's `ab6c9f1` |
 | Working copy with APKs | `C:\Users\Admin\Downloads\HyperUndercover-Android` |
-| Downloads | GitHub release `v0.1.0`: both APKs and the unsigned IPA |
+| Downloads | GitHub release `v0.2.0`: both APKs and the unsigned IPA |
 | iPhone app | `ios/` (see "iPhone app") |
 | Full APK | `HyperUndercover-debug.apk` in that folder (built 24 Dec) |
 | APK without the accessibility service | `HyperUndercover-test-no-captions.apk` (built 24 Dec, same code) |
@@ -53,8 +53,9 @@ Only the `android-app` folder and its history went to GitHub. Keep it that way.
 4. Silero cuts the audio into phrases using the desktop's 800 ms pause rule. If Silero cannot load,
    the desktop's loudness check (`EnergySegmenter`) takes over.
 5. `SpeechToText` transcribes each phrase with Groq `whisper-large-v3-turbo`, in English at
-   temperature 0, the desktop's exact settings. `FailoverTranscriber` switches to OpenRouter if Groq
-   fails or is rate-limited.
+   temperature 0, the desktop's exact settings. Settings can put **Cartesia** (`ink-whisper`) first
+   instead. If the first service fails or is rate-limited, `FailoverTranscriber` asks the other one
+   when it has a key, then OpenRouter.
 6. `InterviewEngine` (pure Kotlin, unit-tested) holds the desktop's Auto, Manual, Question and Answer logic.
 7. `AssistResponder` sends the question the way the desktop's `ModelRouter` does:
    - Model: `deepseek-flash`, temperature 0.5, 8000 tokens, thinking off, and the last 15 messages for follow-ups.
@@ -114,7 +115,7 @@ call on speaker. It tries 6 mic sources and saves the first one that hears anyth
 
 | Part | Where |
 |---|---|
-| Logic, ported from the Android `domain` module, with 21 tests | `ios/Core` |
+| Logic, ported from the Android `domain` module, with 24 tests | `ios/Core` |
 | Screens, mic, Keychain and saved sessions | `ios/App` |
 | Project file for XcodeGen | `ios/project.yml` |
 | Build job on a GitHub Mac | `.github/workflows/ios.yml` |
@@ -132,7 +133,7 @@ simulator, and never with real keys.
 **Build:** every push that changes `ios/` builds an IPA. To attach one to an existing release:
 
 ```bash
-gh workflow run ios.yml -R plaethos99/hyperundervover_android -f release_tag=v0.1.0
+gh workflow run ios.yml -R plaethos99/hyperundervover_android -f release_tag=v0.2.0
 ```
 
 The IPA is unsigned. Sideloadly or AltStore signs it with the user's Apple ID. A free Apple ID needs a
@@ -149,7 +150,7 @@ refresh every 7 days.
 
 | Done | Not done |
 |---|---|
-| 97 unit tests pass (`./gradlew :domain:test`) | Real Groq, DeepSeek or OpenRouter calls |
+| 99 unit tests pass (`./gradlew :domain:test`) | Real Groq, Cartesia, DeepSeek or OpenRouter calls |
 | Emulator with a fake server: Interview Auto and Tap to answer, resume in the request, End, Analyze, Meet mode, chat, Snap by share, encrypted keys | A real interview with real speech |
 | Real phone: installs and runs. It detects and reports the silenced mic | The mic test, Meet captions, Phone audio |
 | | Lock screen, camera, screen capture, headset button, web search, on-device models |
@@ -190,6 +191,11 @@ git push https://github.com/plaethos99/hyperundervover_android.git "$(git subtre
 ```
 
 ## Known gaps
+- Cartesia always hears English, because its upload endpoint cannot detect the language. In Meet mode,
+  Groq detects the language.
+- Meet mode on Android uses only the chosen speech service. The backups work in Interview mode, and in
+  both modes on iPhone.
+- Cartesia's newer Ink 2 model is not used. It needs a live audio stream, and the app sends one phrase at a time.
 - New screens are in English only.
 - Job description import does not read PDF files.
 - Package and class names still say HearoPilot or Libellula inside the code. Users see HyperUndercover.
